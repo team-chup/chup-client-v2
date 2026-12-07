@@ -172,12 +172,12 @@ const CompaniesView = () => {
                       </td>
                       <td className="px-5 py-4 tabular-nums">{company.jobPostingCount}개</td>
                       <td className="px-5 py-4">
-                        {company.mouEndDate && expiry ? (
+                        {company.mouEndDate ? (
                           <div className="flex items-center gap-2">
                             <span className="tabular-nums">
                               {formatMouEndDate(company.mouEndDate)}
                             </span>
-                            <MouExpiryBadge expiry={expiry} />
+                            {expiry && <MouExpiryBadge expiry={expiry} />}
                           </div>
                         ) : (
                           <span className="text-muted-foreground">-</span>
