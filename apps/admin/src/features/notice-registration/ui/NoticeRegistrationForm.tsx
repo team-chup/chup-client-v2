@@ -6,8 +6,8 @@ import { Loader2, X } from 'lucide-react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { useGetAdminNotice } from '@/entities/notice';
+import { getServerValidationError } from '@/shared/lib/getServerValidationError';
 
-import { getServerValidationError } from '../lib/getServerErrorMessage';
 import {
   NOTICE_CONTENT_MAX_LENGTH,
   type NoticeRegistrationReqType,

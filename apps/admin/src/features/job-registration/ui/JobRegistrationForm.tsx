@@ -29,8 +29,8 @@ import {
   type JobAttachmentType,
   useGetAdminJob,
 } from '@/entities/dashboard';
+import { getServerValidationError } from '@/shared/lib/getServerValidationError';
 
-import { getServerValidationError } from '../lib/getServerErrorMessage';
 import { type JobRegistrationReqType, JobRegistrationSchema } from '../model/schema';
 import { usePatchJob } from '../model/usePatchJob';
 import { usePostJob } from '../model/usePostJob';
