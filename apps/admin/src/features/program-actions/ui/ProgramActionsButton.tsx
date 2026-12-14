@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import {
   Button,
   Dialog,
@@ -153,6 +155,9 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link href={`/programs/${program.id}/edit`} />}>
+            프로그램 수정
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => openDialog('delete')}>
             프로그램 삭제
           </DropdownMenuItem>
