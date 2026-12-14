@@ -155,6 +155,9 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link href={`/programs/${program.id}/applicants`} />}>
+            신청자 관리
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link href={`/programs/${program.id}/edit`} />}>
             프로그램 수정
           </DropdownMenuItem>
