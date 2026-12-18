@@ -32,14 +32,15 @@ export const usePatchProgramApplicantAttendance = () => {
         attendance,
       });
     },
-    onSuccess: (_, { attendance }) => {
-      // 출석은 확정 인원에 영향이 없어 신청자 목록과 학생별 출석 이력만 갱신한다
-      queryClient.invalidateQueries({ queryKey: programApplicantQueryKeys.all() });
+    onSuccess: async (_, { attendance }) => {
       toast.success(
         attendance
           ? `${PROGRAM_APPLICANT_STATE_META[attendance].label} 처리했습니다.`
           : '출석 기록을 지웠습니다.',
       );
+      // 출석은 확정 인원에 영향이 없어 신청자 목록과 학생별 출석 이력만 갱신한다.
+      // 목록이 갱신되기 전에 다시 누르지 않도록 refetch가 끝날 때까지 isPending을 유지한다
+      await queryClient.invalidateQueries({ queryKey: programApplicantQueryKeys.all() });
     },
     onError: (error) =>
       toast.error(getServerValidationError(error).message ?? '출석 기록에 실패했습니다.'),
