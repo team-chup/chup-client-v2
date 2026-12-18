@@ -1,38 +1,39 @@
-import type { ProgramSelectionType } from '@/entities/program';
-import type { ProgramApplicationStatusType } from '@/entities/program-applicant';
+import type { AdminProgramDetailType } from '@/entities/program';
+import type { ProgramApplicantType, ProgramAttendanceType } from '@/entities/program-applicant';
 
-export interface ApplicantActionType {
-  status: ProgramApplicationStatusType;
-  label: string;
-}
+export type ApplicantActionType =
+  | { kind: 'selection'; selected: boolean; label: string }
+  | { kind: 'attendance'; attendance: ProgramAttendanceType | null; label: string };
 
-const SELECT: ApplicantActionType = { status: 'CONFIRMED', label: '선발' };
-const REJECT: ApplicantActionType = { status: 'REJECTED', label: '미선발' };
-const ATTEND: ApplicantActionType = { status: 'ATTENDED', label: '출석' };
-const ABSENT: ApplicantActionType = { status: 'ABSENT', label: '불참' };
+const SELECT: ApplicantActionType = { kind: 'selection', selected: true, label: '선발' };
+const REJECT: ApplicantActionType = { kind: 'selection', selected: false, label: '미선발' };
+const PRESENT: ApplicantActionType = { kind: 'attendance', attendance: 'PRESENT', label: '출석' };
+const ABSENT: ApplicantActionType = { kind: 'attendance', attendance: 'ABSENT', label: '불참' };
+const CLEAR: ApplicantActionType = { kind: 'attendance', attendance: null, label: '기록 취소' };
 
-// 현재 상태에서 관리자가 바꿀 수 있는 다음 상태 목록
+// 서버 규칙을 따른다
+// - 선발 여부는 검토 대기(PENDING) 신청만, 종료·취소되지 않은 프로그램에서 정할 수 있다
+// - 출석은 확정된 신청자만, 취소되지 않은 프로그램이 시작한 뒤에 기록·수정·삭제할 수 있다
 export const getApplicantActions = (
-  status: ProgramApplicationStatusType,
-  selectionType: ProgramSelectionType,
+  { status, attendance }: Pick<ProgramApplicantType, 'status' | 'attendance'>,
+  program: Pick<AdminProgramDetailType, 'status' | 'startAt'>,
+  now: Date,
 ): ApplicantActionType[] => {
-  const isReview = selectionType === 'REVIEW';
+  if (status === 'PENDING') {
+    return program.status === 'FINISHED' || program.status === 'CANCELED' ? [] : [SELECT, REJECT];
+  }
 
-  switch (status) {
-    case 'APPLIED':
-    case 'WAITING':
-      return [SELECT, REJECT];
-    // 선착순은 신청 순서대로 확정되므로 확정을 되돌리는 미선발은 검토 후 선발에서만 허용한다
-    case 'CONFIRMED':
-      return isReview ? [ATTEND, ABSENT, REJECT] : [ATTEND, ABSENT];
-    case 'REJECTED':
-      return isReview ? [SELECT] : [];
-    // 출석 체크를 잘못 누른 경우를 위해 출석·불참은 서로 바꿀 수 있다
-    case 'ATTENDED':
-      return [ABSENT];
+  const isAttendanceOpen =
+    program.status !== 'CANCELED' && now.getTime() >= new Date(program.startAt).getTime();
+
+  if (status !== 'CONFIRMED' || !isAttendanceOpen) return [];
+
+  switch (attendance) {
+    case 'PRESENT':
+      return [ABSENT, CLEAR];
     case 'ABSENT':
-      return [ATTEND];
-    case 'CANCELED':
-      return [];
+      return [PRESENT, CLEAR];
+    case null:
+      return [PRESENT, ABSENT];
   }
 };

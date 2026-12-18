@@ -1,8 +1,14 @@
 export { programApplicantUrl } from './api/endpoints';
 export { formatDateTime } from './lib/formatDateTime';
-export { type ApplicantSummaryType, summarizeApplicants } from './lib/summarizeApplicants';
+export { getApplicantState } from './lib/getApplicantState';
+export {
+  type ApplicantSummaryType,
+  type AttendanceSummaryType,
+  summarizeApplicants,
+  summarizeAttendance,
+} from './lib/summarizeApplicants';
 export { programApplicantQueryKeys } from './model/queryKeys';
 export * from './model/types';
 export { useGetProgramApplicants } from './model/useGetProgramApplicants';
-export { useGetStudentProgramHistory } from './model/useGetStudentProgramHistory';
-export { default as ProgramApplicationStatusBadge } from './ui/ProgramApplicationStatusBadge';
+export { useGetStudentProgramAttendance } from './model/useGetStudentProgramAttendance';
+export { default as ProgramApplicantStateBadge } from './ui/ProgramApplicantStateBadge';

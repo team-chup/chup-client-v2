@@ -4,25 +4,39 @@ import test from 'node:test';
 const modulePath = './getApplicantActions.ts';
 const { getApplicantActions } = await import(modulePath);
 
-const labels = (status: string, selectionType: string) =>
-  getApplicantActions(status, selectionType).map(({ label }: { label: string }) => label);
+const NOW = new Date('2026-12-20T12:00:00');
+const STARTED = '2026-12-20T10:00:00';
+const UPCOMING = '2026-12-21T10:00:00';
 
-test('신청·대기 상태는 선발 방식과 관계없이 선발·미선발할 수 있다', () => {
-  for (const selectionType of ['FIRST_COME', 'REVIEW']) {
-    assert.deepEqual(labels('APPLIED', selectionType), ['선발', '미선발']);
-    assert.deepEqual(labels('WAITING', selectionType), ['선발', '미선발']);
-  }
+const labels = (
+  status: string,
+  attendance: string | null,
+  programStatus: string,
+  startAt: string,
+) =>
+  getApplicantActions({ status, attendance }, { status: programStatus, startAt }, NOW).map(
+    ({ label }: { label: string }) => label,
+  );
+
+test('검토 대기 신청은 종료·취소되지 않은 프로그램에서 선발·미선발할 수 있다', () => {
+  assert.deepEqual(labels('PENDING', null, 'RECRUITING', UPCOMING), ['선발', '미선발']);
+  assert.deepEqual(labels('PENDING', null, 'CLOSED', STARTED), ['선발', '미선발']);
+  assert.deepEqual(labels('PENDING', null, 'FINISHED', STARTED), []);
+  assert.deepEqual(labels('PENDING', null, 'CANCELED', UPCOMING), []);
 });
 
-test('확정을 되돌리는 미선발은 검토 후 선발에서만 가능하다', () => {
-  assert.deepEqual(labels('CONFIRMED', 'FIRST_COME'), ['출석', '불참']);
-  assert.deepEqual(labels('CONFIRMED', 'REVIEW'), ['출석', '불참', '미선발']);
-  assert.deepEqual(labels('REJECTED', 'FIRST_COME'), []);
-  assert.deepEqual(labels('REJECTED', 'REVIEW'), ['선발']);
+test('확정·미선발된 신청은 선발 여부를 바꿀 수 없다', () => {
+  assert.deepEqual(labels('CONFIRMED', null, 'RECRUITING', UPCOMING), []);
+  assert.deepEqual(labels('REJECTED', null, 'RECRUITING', UPCOMING), []);
+  assert.deepEqual(labels('REJECTED', null, 'CLOSED', STARTED), []);
 });
 
-test('출석·불참은 서로 바꿀 수 있고 취소된 신청은 처리할 수 없다', () => {
-  assert.deepEqual(labels('ATTENDED', 'FIRST_COME'), ['불참']);
-  assert.deepEqual(labels('ABSENT', 'REVIEW'), ['출석']);
-  assert.deepEqual(labels('CANCELED', 'REVIEW'), []);
+test('출석은 프로그램이 시작한 뒤 확정된 신청자만 기록하고 바꾸거나 지울 수 있다', () => {
+  assert.deepEqual(labels('CONFIRMED', null, 'CLOSED', STARTED), ['출석', '불참']);
+  assert.deepEqual(labels('CONFIRMED', 'PRESENT', 'FINISHED', STARTED), ['불참', '기록 취소']);
+  assert.deepEqual(labels('CONFIRMED', 'ABSENT', 'FINISHED', STARTED), ['출석', '기록 취소']);
+});
+
+test('취소된 프로그램에는 출석을 기록할 수 없다', () => {
+  assert.deepEqual(labels('CONFIRMED', null, 'CANCELED', STARTED), []);
 });

@@ -12,7 +12,8 @@ interface PostProgramApplicantParamsType {
   userId: number;
 }
 
-// 관리자가 직접 추가한 학생은 선발 방식과 관계없이 확정 상태로 들어간다(서버 처리)
+// 관리자가 직접 추가한 학생은 선발 방식과 관계없이 확정 상태로 들어간다(서버 처리).
+// 정원 초과·대상 학년 외·중복 신청은 서버가 거절한다
 export const usePostProgramApplicant = () => {
   const queryClient = useQueryClient();
 

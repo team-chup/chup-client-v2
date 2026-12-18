@@ -5,9 +5,9 @@ const modulePath = './filters.ts';
 const { filterApplicants } = await import(modulePath);
 
 const applicants = [
-  { id: 1, name: '김민수', studentId: '3101', status: 'CONFIRMED' },
-  { id: 2, name: '이서연', studentId: '2105', status: 'WAITING' },
-  { id: 3, name: '박지훈', studentId: null, status: 'ATTENDED' },
+  { id: 1, name: '김민수', studentId: '3101', state: 'CONFIRMED' },
+  { id: 2, name: '이서연', studentId: '2105', state: 'PENDING' },
+  { id: 3, name: '박지훈', studentId: null, state: 'PRESENT' },
 ];
 
 const ids = (result: { id: number }[]) => result.map((applicant) => applicant.id);
@@ -22,6 +22,6 @@ test('이름이나 학번으로 검색하고 학번이 없어도 예외가 나�
 });
 
 test('상태와 검색어를 함께 적용한다', () => {
-  assert.deepEqual(ids(filterApplicants(applicants, { keyword: '', status: 'ATTENDED' })), [3]);
-  assert.deepEqual(ids(filterApplicants(applicants, { keyword: '김', status: 'WAITING' })), []);
+  assert.deepEqual(ids(filterApplicants(applicants, { keyword: '', state: 'PRESENT' })), [3]);
+  assert.deepEqual(ids(filterApplicants(applicants, { keyword: '김', state: 'PENDING' })), []);
 });

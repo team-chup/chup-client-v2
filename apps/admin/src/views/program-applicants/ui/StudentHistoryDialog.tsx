@@ -5,9 +5,9 @@ import { CircleAlert, Inbox, Loader2 } from 'lucide-react';
 
 import {
   formatDateTime,
-  ProgramApplicationStatusBadge,
-  summarizeApplicants,
-  useGetStudentProgramHistory,
+  ProgramApplicantStateBadge,
+  summarizeAttendance,
+  useGetStudentProgramAttendance,
 } from '@/entities/program-applicant';
 
 export interface HistoryStudentType {
@@ -24,8 +24,8 @@ interface StudentHistoryDialogProps {
 }
 
 const StudentHistoryDialog = ({ student, isOpen, onClose }: StudentHistoryDialogProps) => {
-  const { data: histories, isError, isPending } = useGetStudentProgramHistory(student?.userId);
-  const summary = summarizeApplicants(histories ?? []);
+  const { data: attendances, isError, isPending } = useGetStudentProgramAttendance(student?.userId);
+  const summary = summarizeAttendance((attendances ?? []).map(({ attendance }) => attendance));
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -38,13 +38,9 @@ const StudentHistoryDialog = ({ student, isOpen, onClose }: StudentHistoryDialog
             </span>
           )}
         </DialogTitle>
-        <p className="text-muted-foreground mt-1 text-sm">취업 프로그램 참여·출석 이력</p>
-        {histories && histories.length > 0 && (
-          <dl className="bg-secondary/60 mt-4 grid grid-cols-4 gap-2 rounded-lg p-3 text-center text-sm">
-            <div>
-              <dt className="text-muted-foreground text-xs">확정</dt>
-              <dd className="font-semibold tabular-nums">{summary.confirmed}회</dd>
-            </div>
+        <p className="text-muted-foreground mt-1 text-sm">취업 프로그램 출석 이력</p>
+        {attendances && attendances.length > 0 && (
+          <dl className="bg-secondary/60 mt-4 grid grid-cols-3 gap-2 rounded-lg p-3 text-center text-sm">
             <div>
               <dt className="text-muted-foreground text-xs">출석</dt>
               <dd className="font-semibold tabular-nums">{summary.attended}회</dd>
@@ -74,23 +70,23 @@ const StudentHistoryDialog = ({ student, isOpen, onClose }: StudentHistoryDialog
               이력을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
             </p>
           )}
-          {histories?.length === 0 && (
+          {attendances?.length === 0 && (
             <p className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
               <Inbox className="size-4" />
-              아직 신청한 프로그램이 없어요.
+              아직 출석이 기록된 프로그램이 없어요.
             </p>
           )}
-          {histories && histories.length > 0 && (
+          {attendances && attendances.length > 0 && (
             <ul className="flex flex-col divide-y">
-              {histories.map((history) => (
-                <li key={history.applicationId} className="flex items-center gap-3 py-3">
+              {attendances.map((attendance) => (
+                <li key={attendance.programId} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{history.programTitle}</p>
+                    <p className="truncate font-medium">{attendance.title}</p>
                     <p className="text-muted-foreground text-sm tabular-nums">
-                      {formatDateTime(history.programStartAt)}
+                      {formatDateTime(attendance.startAt)}
                     </p>
                   </div>
-                  <ProgramApplicationStatusBadge status={history.status} />
+                  <ProgramApplicantStateBadge state={attendance.attendance} />
                 </li>
               ))}
             </ul>

@@ -5,14 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 
 import { programApplicantUrl } from '../api/endpoints';
 import { programApplicantQueryKeys } from './queryKeys';
-import type { StudentProgramHistoryType } from './types';
+import type { StudentProgramAttendanceType } from './types';
 
-export const useGetStudentProgramHistory = (userId?: number) =>
+export const useGetStudentProgramAttendance = (userId?: number) =>
   useQuery({
-    queryKey: programApplicantQueryKeys.getStudentHistory(userId),
+    queryKey: programApplicantQueryKeys.getStudentAttendance(userId),
     queryFn: async () => {
-      const response = await get<ApiResponseType<StudentProgramHistoryType[]>>(
-        programApplicantUrl.getStudentHistory(userId ?? 0),
+      const response = await get<ApiResponseType<StudentProgramAttendanceType[]>>(
+        programApplicantUrl.getStudentAttendance(userId ?? 0),
       );
 
       return response.data;

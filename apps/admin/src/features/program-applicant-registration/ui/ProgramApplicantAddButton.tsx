@@ -24,7 +24,7 @@ import { usePostProgramApplicant } from '../model/usePostProgramApplicant';
 
 interface ProgramApplicantAddButtonProps {
   programId: number;
-  // 이미 신청한(취소 제외) 학생은 중복으로 추가하지 않도록 고를 수 없게 한다
+  // 이미 신청 내역이 있는 학생은 서버가 다시 추가하지 않으므로 고를 수 없게 한다
   appliedUserIds: number[];
 }
 

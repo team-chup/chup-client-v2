@@ -1,8 +1,12 @@
-// 학생 신청 현황(#115)과 같은 상태 값을 쓴다
-export type ProgramApplicationStatusType =
-  'APPLIED' | 'WAITING' | 'CONFIRMED' | 'REJECTED' | 'CANCELED' | 'ATTENDED' | 'ABSENT';
+// 서버 ProgramApplicationStatus. 선착순은 신청 즉시 CONFIRMED, 검토 후 선발은 PENDING으로 들어온다
+export type ProgramApplicationStatusType = 'PENDING' | 'CONFIRMED' | 'REJECTED';
 
-// 백엔드 프로그램 신청자 API가 아직 없어 가정한 응답 형태다. 확정되면 필드명을 맞춘다
+// 서버 ProgramAttendance. 확정된 신청자만 프로그램 시작 후 기록할 수 있다
+export type ProgramAttendanceType = 'PRESENT' | 'ABSENT';
+
+// 목록에서 보여주는 상태. 확정된 신청자는 출석 기록이 있으면 출석·불참으로 보여준다
+export type ProgramApplicantStateType = ProgramApplicationStatusType | ProgramAttendanceType;
+
 export interface ProgramApplicantType {
   // 신청 id
   id: number;
@@ -14,40 +18,34 @@ export interface ProgramApplicantType {
   // 신청 일시(ISO 8601 LocalDateTime)
   appliedAt: string;
   status: ProgramApplicationStatusType;
+  attendance: ProgramAttendanceType | null;
 }
 
-// 학생 한 명의 프로그램 신청·출석 이력 한 건
-export interface StudentProgramHistoryType {
-  applicationId: number;
+// 학생 한 명의 프로그램 출석 기록 한 건. 출석을 기록한 프로그램만 내려온다
+export interface StudentProgramAttendanceType {
   programId: number;
-  programTitle: string;
+  title: string;
   // 프로그램 진행 시작 일시(ISO 8601 LocalDateTime)
-  programStartAt: string;
-  status: ProgramApplicationStatusType;
+  startAt: string;
+  attendance: ProgramAttendanceType;
 }
 
-export const PROGRAM_APPLICATION_STATUS_META: Record<
-  ProgramApplicationStatusType,
+export const PROGRAM_APPLICANT_STATE_META: Record<
+  ProgramApplicantStateType,
   {
     label: string;
     variant: 'default' | 'secondary' | 'destructive' | 'outline';
     className?: string;
   }
 > = {
-  APPLIED: { label: '신청완료', variant: 'outline' },
-  WAITING: {
-    label: '대기',
-    variant: 'default',
-    className: 'bg-accent text-accent-foreground hover:bg-accent',
-  },
+  PENDING: { label: '검토 대기', variant: 'outline' },
   CONFIRMED: {
     label: '확정',
     variant: 'default',
     className: 'bg-primary/10 text-primary hover:bg-primary/10',
   },
   REJECTED: { label: '미선발', variant: 'secondary', className: 'text-muted-foreground' },
-  CANCELED: { label: '취소', variant: 'secondary', className: 'text-muted-foreground' },
-  ATTENDED: {
+  PRESENT: {
     label: '출석',
     variant: 'default',
     className: 'bg-success/10 text-success hover:bg-success/10',
@@ -55,6 +53,6 @@ export const PROGRAM_APPLICATION_STATUS_META: Record<
   ABSENT: { label: '불참', variant: 'destructive' },
 };
 
-export const PROGRAM_APPLICATION_STATUSES = Object.keys(
-  PROGRAM_APPLICATION_STATUS_META,
-) as ProgramApplicationStatusType[];
+export const PROGRAM_APPLICANT_STATES = Object.keys(
+  PROGRAM_APPLICANT_STATE_META,
+) as ProgramApplicantStateType[];

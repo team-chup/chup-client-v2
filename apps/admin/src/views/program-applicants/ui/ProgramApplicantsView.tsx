@@ -11,11 +11,11 @@ import {
   CircleAlert,
   ClipboardCheck,
   Download,
-  Hourglass,
   Inbox,
   Loader2,
   Search,
   UserCheck,
+  UserX,
 } from 'lucide-react';
 
 import {
@@ -26,11 +26,12 @@ import {
 } from '@/entities/program';
 import {
   formatDateTime,
-  PROGRAM_APPLICATION_STATUS_META,
-  PROGRAM_APPLICATION_STATUSES,
+  getApplicantState,
+  PROGRAM_APPLICANT_STATE_META,
+  PROGRAM_APPLICANT_STATES,
+  ProgramApplicantStateBadge,
+  type ProgramApplicantStateType,
   programApplicantUrl,
-  ProgramApplicationStatusBadge,
-  type ProgramApplicationStatusType,
   summarizeApplicants,
   useGetProgramApplicants,
 } from '@/entities/program-applicant';
@@ -48,22 +49,25 @@ interface ProgramApplicantsViewProps {
 
 const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
   const [keyword, setKeyword] = useState<string>('');
-  const [status, setStatus] = useState<ProgramApplicationStatusType | undefined>(undefined);
+  const [state, setState] = useState<ProgramApplicantStateType | undefined>(undefined);
   const [historyStudent, setHistoryStudent] = useState<HistoryStudentType>();
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const { data: program, isError: isProgramError } = useGetAdminProgram(programId);
   const { data: applicants, isError, isPending } = useGetProgramApplicants(programId);
   const summary = summarizeApplicants(applicants ?? []);
+  const applicantsWithState = (applicants ?? []).map((applicant) => ({
+    ...applicant,
+    state: getApplicantState(applicant),
+  }));
   // 상태 칩의 개수는 검색어만 반영해 다른 상태를 골랐을 때의 결과를 미리 보여준다
-  const searchedApplicants = filterApplicants(applicants ?? [], { keyword });
-  const filteredApplicants = filterApplicants(searchedApplicants, { keyword: '', status });
-  const appliedUserIds = (applicants ?? [])
-    .filter((applicant) => applicant.status !== 'CANCELED')
-    .map(({ userId }) => userId);
+  const searchedApplicants = filterApplicants(applicantsWithState, { keyword });
+  const filteredApplicants = filterApplicants(searchedApplicants, { keyword: '', state });
+  // 신청을 취소하면 신청 내역이 지워지고, 미선발된 학생도 다시 추가할 수 없어 목록의 모든 학생을 막는다
+  const appliedUserIds = (applicants ?? []).map(({ userId }) => userId);
 
-  const countByStatus = (applicantStatus?: ProgramApplicationStatusType) =>
-    applicantStatus
-      ? searchedApplicants.filter((applicant) => applicant.status === applicantStatus).length
+  const countByState = (applicantState?: ProgramApplicantStateType) =>
+    applicantState
+      ? searchedApplicants.filter((applicant) => applicant.state === applicantState).length
       : searchedApplicants.length;
 
   const handleHistoryOpen = (student: HistoryStudentType) => {
@@ -131,16 +135,16 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
           icon={UserCheck}
         />
         <StatCard
-          label="대기"
-          value={`${summary.waiting}명`}
-          note="정원이 비면 순서대로 확정돼요"
-          icon={Hourglass}
-        />
-        <StatCard
           label="검토 대기"
           value={`${summary.pending}명`}
           note="선발·미선발 처리가 필요한 신청"
           icon={ClipboardCheck}
+        />
+        <StatCard
+          label="미선발"
+          value={`${summary.rejected}명`}
+          note="미선발 처리된 신청"
+          icon={UserX}
         />
         <StatCard
           label="출석률"
@@ -161,25 +165,29 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
               aria-label="신청자 검색"
             />
           </div>
-          <div className="flex flex-wrap gap-2 border-b p-4" aria-label="신청 상태 필터">
-            {[undefined, ...PROGRAM_APPLICATION_STATUSES].map((applicantStatus) => (
+          <div
+            role="group"
+            className="flex flex-wrap gap-2 border-b p-4"
+            aria-label="신청 상태 필터"
+          >
+            {[undefined, ...PROGRAM_APPLICANT_STATES].map((applicantState) => (
               <Button
-                key={applicantStatus ?? 'ALL'}
+                key={applicantState ?? 'ALL'}
                 size="sm"
-                variant={status === applicantStatus ? 'default' : 'outline'}
-                aria-pressed={status === applicantStatus}
-                onClick={() => setStatus(applicantStatus)}
+                variant={state === applicantState ? 'default' : 'outline'}
+                aria-pressed={state === applicantState}
+                onClick={() => setState(applicantState)}
               >
-                {applicantStatus ? PROGRAM_APPLICATION_STATUS_META[applicantStatus].label : '전체'}
+                {applicantState ? PROGRAM_APPLICANT_STATE_META[applicantState].label : '전체'}
                 <span
                   className={cn(
                     'text-xs tabular-nums',
-                    status === applicantStatus
+                    state === applicantState
                       ? 'text-primary-foreground/80'
                       : 'text-muted-foreground',
                   )}
                 >
-                  {countByStatus(applicantStatus)}
+                  {countByState(applicantState)}
                 </span>
               </Button>
             ))}
@@ -227,7 +235,7 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                       className="text-muted-foreground px-5 py-10 text-center"
                     >
                       <Inbox className="mr-2 inline size-4" />
-                      {keyword.trim() || status
+                      {keyword.trim() || state
                         ? '조건에 맞는 신청자가 없어요.'
                         : '아직 신청한 학생이 없어요.'}
                     </td>
@@ -258,14 +266,14 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                       {formatDateTime(applicant.appliedAt)}
                     </td>
                     <td className="px-5 py-3">
-                      <ProgramApplicationStatusBadge status={applicant.status} />
+                      <ProgramApplicantStateBadge state={applicant.state} />
                     </td>
                     <td className="px-5 py-3 text-right">
                       {program ? (
                         <ProgramApplicantActions
                           programId={programId}
                           applicant={applicant}
-                          selectionType={program.selectionType}
+                          program={program}
                         />
                       ) : (
                         <span className="text-muted-foreground">-</span>
