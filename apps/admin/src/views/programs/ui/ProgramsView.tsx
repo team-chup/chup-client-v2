@@ -17,6 +17,7 @@ import {
 import { ProgramActionsButton } from '@/features/program-actions';
 
 import { filterPrograms } from '../model/filters';
+import { TABLE_CELL, TABLE_HEAD_CELL, TABLE_STATE_CELL } from './styles';
 
 const TABLE_COLUMN_COUNT = 6;
 
@@ -81,11 +82,11 @@ const ProgramsView = () => {
             <table className="w-full min-w-200 text-sm">
               <thead className="bg-secondary/60 text-muted-foreground text-left">
                 <tr>
-                  <th className="px-5 py-3 font-medium">제목</th>
-                  <th className="px-5 py-3 font-medium">유형</th>
-                  <th className="px-5 py-3 font-medium">일시</th>
-                  <th className="px-5 py-3 font-medium">상태</th>
-                  <th className="px-5 py-3 font-medium">확정 / 정원</th>
+                  <th className={TABLE_HEAD_CELL}>제목</th>
+                  <th className={TABLE_HEAD_CELL}>유형</th>
+                  <th className={TABLE_HEAD_CELL}>일시</th>
+                  <th className={TABLE_HEAD_CELL}>상태</th>
+                  <th className={TABLE_HEAD_CELL}>확정 / 정원</th>
                   <th className="px-5 py-3">
                     <span className="sr-only">관리</span>
                   </th>
@@ -94,10 +95,7 @@ const ProgramsView = () => {
               <tbody>
                 {isPending && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={TABLE_STATE_CELL}>
                       <Loader2 className="mr-2 inline size-4 animate-spin" />
                       프로그램 목록을 불러오는 중이에요.
                     </td>
@@ -106,10 +104,7 @@ const ProgramsView = () => {
                 {/* 재조회가 실패해도 기존 목록은 남으므로 보여줄 데이터가 없을 때만 오류를 표시한다 */}
                 {isError && !programs && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={TABLE_STATE_CELL}>
                       <CircleAlert className="mr-2 inline size-4" />
                       프로그램 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
                     </td>
@@ -117,10 +112,7 @@ const ProgramsView = () => {
                 )}
                 {programs && filteredPrograms.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={TABLE_STATE_CELL}>
                       <Inbox className="mr-2 inline size-4" />
                       {keyword.trim() || status
                         ? '조건에 맞는 프로그램이 없어요.'
@@ -130,18 +122,18 @@ const ProgramsView = () => {
                 )}
                 {filteredPrograms.map((program) => (
                   <tr key={program.id} className="border-t">
-                    <td className="px-5 py-4 font-semibold">{program.title}</td>
-                    <td className="px-5 py-4">
+                    <td className={`${TABLE_CELL} font-semibold`}>{program.title}</td>
+                    <td className={TABLE_CELL}>
                       <ProgramCategoryBadge type={program.type} />
                     </td>
-                    <td className="px-5 py-4 whitespace-nowrap tabular-nums">
+                    <td className={`${TABLE_CELL} whitespace-nowrap tabular-nums`}>
                       {formatProgramSchedule(program.startAt)}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className={TABLE_CELL}>
                       <ProgramStatusBadge status={program.status} />
                     </td>
                     {/* 정원과 비교하는 값은 확정 인원이다. 검토 후 선발은 신청이 정원보다 많을 수 있어 전체 신청 수는 따로 보여준다 */}
-                    <td className="px-5 py-4 whitespace-nowrap tabular-nums">
+                    <td className={`${TABLE_CELL} whitespace-nowrap tabular-nums`}>
                       <span
                         className={cn(
                           program.enrolledCount >= program.capacity && 'text-destructive',
@@ -153,7 +145,7 @@ const ProgramsView = () => {
                         신청 {program.applicantCount}명
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className={`${TABLE_CELL} text-right`}>
                       <ProgramActionsButton program={program} />
                     </td>
                   </tr>
