@@ -35,7 +35,11 @@ import AttachmentItem from '@/shared/ui/AttachmentItem';
 
 import { getProgramFormValues } from '../model/getProgramFormValues';
 import { getProgramSaveErrorMessage } from '../model/getProgramSaveErrorMessage';
-import { addProgramAttachments, validateProgramAttachment } from '../model/programAttachment';
+import {
+  addProgramAttachments,
+  getProgramAttachmentKey,
+  validateProgramAttachment,
+} from '../model/programAttachment';
 import {
   createProgramRegistrationSchema,
   PROGRAM_ATTACHMENT_MAX_COUNT,
@@ -456,7 +460,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                 ))}
                 {attachments.map((attachment) => (
                   <AttachmentItem
-                    key={`${attachment.name}-${attachment.lastModified}`}
+                    key={getProgramAttachmentKey(attachment)}
                     fileName={attachment.name}
                     label="새 파일"
                     onRemove={() =>

@@ -53,3 +53,20 @@ test('남은 개수를 넘는 파일은 빼고 빠진 개수를 알려준다', (
     excludedCount: 0,
   });
 });
+
+test('이미 고른 파일을 다시 고르면 한 번만 담고 제외 개수에 넣지 않는다', () => {
+  const createSameFile = () =>
+    new File(['a'], '안내.pdf', { type: 'application/pdf', lastModified: 1 });
+  const otherFile = new File(['ab'], '안내.pdf', { type: 'application/pdf', lastModified: 1 });
+  const { attachments, excludedCount } = addProgramAttachments(
+    [createSameFile()],
+    [createSameFile(), otherFile],
+    2,
+  );
+
+  assert.deepEqual(
+    attachments.map(({ size }: File) => size),
+    [1, 2],
+  );
+  assert.equal(excludedCount, 0);
+});
