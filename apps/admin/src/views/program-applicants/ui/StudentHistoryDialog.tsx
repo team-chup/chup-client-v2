@@ -10,6 +10,8 @@ import {
   useGetStudentProgramAttendance,
 } from '@/entities/program-applicant';
 
+import { historyMessageStyle } from './styles';
+
 export interface HistoryStudentType {
   userId: number;
   name: string;
@@ -59,19 +61,19 @@ const StudentHistoryDialog = ({ student, isOpen, onClose }: StudentHistoryDialog
         )}
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
           {isPending && (
-            <p className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
+            <p className={historyMessageStyle}>
               <Loader2 className="size-4 animate-spin" />
               이력을 불러오는 중이에요.
             </p>
           )}
           {isError && !attendances && (
-            <p className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
+            <p className={historyMessageStyle}>
               <CircleAlert className="size-4" />
               이력을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
             </p>
           )}
           {attendances?.length === 0 && (
-            <p className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
+            <p className={historyMessageStyle}>
               <Inbox className="size-4" />
               아직 출석이 기록된 프로그램이 없어요.
             </p>

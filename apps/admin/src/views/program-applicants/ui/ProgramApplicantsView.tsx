@@ -40,6 +40,7 @@ import { ProgramApplicantActions } from '@/features/program-applicant-status';
 
 import { filterApplicants } from '../model/filters';
 import StudentHistoryDialog, { type HistoryStudentType } from './StudentHistoryDialog';
+import { tableHeadCellStyle, tableMessageCellStyle } from './styles';
 
 const TABLE_COLUMN_COUNT = 7;
 
@@ -194,22 +195,19 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
             <table className="w-full min-w-220 text-sm">
               <thead className="bg-secondary/60 text-muted-foreground text-left">
                 <tr>
-                  <th className="px-5 py-3 font-medium">이름</th>
-                  <th className="px-5 py-3 font-medium">학번</th>
-                  <th className="px-5 py-3 font-medium">이메일</th>
-                  <th className="px-5 py-3 font-medium">전화번호</th>
-                  <th className="px-5 py-3 font-medium">신청 일시</th>
-                  <th className="px-5 py-3 font-medium">상태</th>
-                  <th className="px-5 py-3 text-right font-medium">처리</th>
+                  <th className={tableHeadCellStyle}>이름</th>
+                  <th className={tableHeadCellStyle}>학번</th>
+                  <th className={tableHeadCellStyle}>이메일</th>
+                  <th className={tableHeadCellStyle}>전화번호</th>
+                  <th className={tableHeadCellStyle}>신청 일시</th>
+                  <th className={tableHeadCellStyle}>상태</th>
+                  <th className={`${tableHeadCellStyle} text-right`}>처리</th>
                 </tr>
               </thead>
               <tbody>
                 {isPending && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={tableMessageCellStyle}>
                       <Loader2 className="mr-2 inline size-4 animate-spin" />
                       신청자 목록을 불러오는 중이에요.
                     </td>
@@ -218,10 +216,7 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                 {/* refetch만 실패하면 이전 목록이 남아 있어 오류 행 대신 목록을 유지한다 */}
                 {isError && !applicants && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={tableMessageCellStyle}>
                       <CircleAlert className="mr-2 inline size-4" />
                       신청자 목록을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
                     </td>
@@ -229,10 +224,7 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                 )}
                 {applicants && filteredApplicants.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={TABLE_COLUMN_COUNT}
-                      className="text-muted-foreground px-5 py-10 text-center"
-                    >
+                    <td colSpan={TABLE_COLUMN_COUNT} className={tableMessageCellStyle}>
                       <Inbox className="mr-2 inline size-4" />
                       {keyword.trim() || state
                         ? '조건에 맞는 신청자가 없어요.'
