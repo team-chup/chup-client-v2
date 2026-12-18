@@ -31,7 +31,7 @@ import { useDeleteProgram } from '../model/useDeleteProgram';
 import { usePatchProgramStatus } from '../model/usePatchProgramStatus';
 
 // 삭제 다이얼로그는 신청자 유무에 따라 세 가지로 나뉜다.
-// 서버는 신청 내역이 있으면 삭제 대신 취소하고, 이미 취소된 프로그램이면 아무것도 하지 않는다
+// 서버는 신청 내역이 있으면 상태와 관계없이 취소로 바꾸므로, 이미 취소·종료된 프로그램은 요청하지 않고 막는다
 type ProgramDialogType = 'cancel' | 'end' | 'delete' | 'deleteAsCancel' | 'deleteBlocked';
 
 interface ProgramActionsButtonProps {
@@ -62,7 +62,7 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
 
   const openDeleteDialog = () => {
     if (!hasApplicants) openDialog('delete');
-    else if (program.status === 'CANCELLED') openDialog('deleteBlocked');
+    else if (isFinal) openDialog('deleteBlocked');
     else openDialog('deleteAsCancel');
   };
 
@@ -152,7 +152,7 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
           <>
             <DialogTitle>프로그램을 삭제할 수 없어요</DialogTitle>
             <p className="text-muted-foreground mt-2 text-sm">
-              {`신청자가 ${program.applicantCount}명 있어 신청 내역을 보존해야 해요. 이미 취소된 프로그램이에요.`}
+              {`신청자가 ${program.applicantCount}명 있어 신청 내역을 보존해야 해요. 이미 ${PROGRAM_STATUS_META[program.status].label}된 프로그램이에요.`}
             </p>
             <div className="mt-6 flex justify-end">
               <Button onClick={closeDialog}>확인</Button>
