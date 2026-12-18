@@ -10,6 +10,7 @@ import type { ProgramApplicantType } from '@/entities/program-applicant';
 import { type ApplicantActionType, getApplicantActions } from '../model/getApplicantActions';
 import { usePatchProgramApplicantAttendance } from '../model/usePatchProgramApplicantAttendance';
 import { usePatchProgramApplicantSelection } from '../model/usePatchProgramApplicantSelection';
+import { useProgramNow } from '../model/useProgramNow';
 
 // 선발·출석은 강조하고 미선발·불참·기록 취소는 외곽선으로 구분한다
 const isPositiveAction = (action: ApplicantActionType) =>
@@ -31,7 +32,8 @@ const ProgramApplicantActions = ({
     usePatchProgramApplicantSelection();
   const { mutate: patchAttendance, isPending: isAttendancePending } =
     usePatchProgramApplicantAttendance();
-  const actions = getApplicantActions(applicant, program, new Date());
+  const now = useProgramNow(program.startAt);
+  const actions = getApplicantActions(applicant, program, now);
   const isPending = isSelectionPending || isAttendancePending;
 
   const closeRejectDialog = () => setIsRejectDialogOpen(false);
