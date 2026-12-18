@@ -80,11 +80,12 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
     patchProgramStatus({ programId: program.id, status });
   };
 
+  // 서버가 거절해도 목록을 다시 불러오므로 낡은 확인 내용이 남지 않게 성공 여부와 관계없이 닫는다
   const handleConfirmStatus = (status: ProgramStatusType) =>
-    patchProgramStatus({ programId: program.id, status }, { onSuccess: closeDialog });
+    patchProgramStatus({ programId: program.id, status }, { onSettled: closeDialog });
 
   const handleDelete = () =>
-    deleteProgram({ programId: program.id, hasApplicants }, { onSuccess: closeDialog });
+    deleteProgram({ programId: program.id, hasApplicants }, { onSettled: closeDialog });
 
   const renderConfirmDialog = ({
     title,
