@@ -20,11 +20,11 @@ export const getApplicantActions = (
   now: Date,
 ): ApplicantActionType[] => {
   if (status === 'PENDING') {
-    return program.status === 'FINISHED' || program.status === 'CANCELED' ? [] : [SELECT, REJECT];
+    return program.status === 'ENDED' || program.status === 'CANCELLED' ? [] : [SELECT, REJECT];
   }
 
   const isAttendanceOpen =
-    program.status !== 'CANCELED' && now.getTime() >= new Date(program.startAt).getTime();
+    program.status !== 'CANCELLED' && now.getTime() >= new Date(program.startAt).getTime();
 
   if (status !== 'CONFIRMED' || !isAttendanceOpen) return [];
 

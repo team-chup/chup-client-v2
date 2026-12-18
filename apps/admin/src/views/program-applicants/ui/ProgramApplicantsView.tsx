@@ -100,10 +100,8 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                 <Badge variant="outline">
                   {PROGRAM_SELECTION_META[program.selectionType].label}
                 </Badge>
-                <span className="tabular-nums">
-                  {formatProgramSchedule(program.startAt, program.endAt)}
-                </span>
-                <span>· {program.place}</span>
+                <span className="tabular-nums">{formatProgramSchedule(program.startAt)}</span>
+                {program.location && <span>· {program.location}</span>}
               </div>
             )}
             {isProgramError && (
