@@ -34,6 +34,8 @@ import { getServerValidationError } from '@/shared/lib/getServerValidationError'
 import AttachmentItem from '@/shared/ui/AttachmentItem';
 
 import { getProgramFormValues } from '../model/getProgramFormValues';
+import { getProgramSaveErrorMessage } from '../model/getProgramSaveErrorMessage';
+import { validateProgramAttachment } from '../model/programAttachment';
 import {
   createProgramRegistrationSchema,
   PROGRAM_ATTACHMENT_MAX_COUNT,
@@ -61,6 +63,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
   const { mutate: postProgram, isPending: isPostPending } = usePostProgram();
   const { mutate: patchProgram, isPending: isPatchPending } = usePatchProgram();
   const {
+    clearErrors,
     control,
     handleSubmit,
     setError,
@@ -83,7 +86,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
     Object.entries(fieldErrors).forEach(([field, fieldMessage]) => {
       if (isFormField(field)) setError(field, { message: fieldMessage });
     });
-    setError('root', { message: message ?? '프로그램 저장에 실패했습니다.' });
+    setError('root', { message: message ?? getProgramSaveErrorMessage(error) });
   };
 
   const handleGradeToggle = (grade: ProgramGradeType) =>
@@ -98,10 +101,14 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
   const handleAttachmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     const availableCount = PROGRAM_ATTACHMENT_MAX_COUNT - retainedAttachments.length;
+    // accept는 선택 창의 힌트일 뿐이라 형식·크기를 업로드 전에 직접 검사한다
+    const fileErrorMessage = files.map(validateProgramAttachment).find(Boolean);
+    const validFiles = files.filter((file) => !validateProgramAttachment(file));
 
-    setValue('attachments', [...attachments, ...files].slice(0, availableCount), {
-      shouldValidate: true,
-    });
+    // 선택분은 남은 개수만큼 잘라 넣어 개수 검증이 필요 없고, 검증하면 아래 오류가 지워진다
+    setValue('attachments', [...attachments, ...validFiles].slice(0, availableCount));
+    if (fileErrorMessage) setError('attachments', { message: fileErrorMessage });
+    else clearErrors('attachments');
     event.target.value = '';
   };
 

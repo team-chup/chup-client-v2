@@ -10,6 +10,7 @@ import {
   adminProgramUrl,
 } from '@/entities/program';
 
+import { PROGRAM_UPLOAD_TIMEOUT } from './programAttachment';
 import type { ProgramRegistrationReqType } from './schema';
 import { toProgramFormData } from './toProgramFormData';
 
@@ -27,6 +28,7 @@ export const usePatchProgram = () => {
       const response = await patch<ApiResponseType<AdminProgramDetailType>>(
         adminProgramUrl.patchProgram(programId),
         toProgramFormData(body, retainedAttachmentIds),
+        { timeout: PROGRAM_UPLOAD_TIMEOUT },
       );
 
       return response.data;

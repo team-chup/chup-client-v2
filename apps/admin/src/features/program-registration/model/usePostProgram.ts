@@ -10,6 +10,7 @@ import {
   adminProgramUrl,
 } from '@/entities/program';
 
+import { PROGRAM_UPLOAD_TIMEOUT } from './programAttachment';
 import type { ProgramRegistrationReqType } from './schema';
 import { toProgramFormData } from './toProgramFormData';
 
@@ -21,6 +22,7 @@ export const usePostProgram = () => {
       const response = await post<ApiResponseType<AdminProgramDetailType>>(
         adminProgramUrl.postProgram(),
         toProgramFormData(body),
+        { timeout: PROGRAM_UPLOAD_TIMEOUT },
       );
 
       return response.data;
