@@ -18,4 +18,6 @@ export const useGetAdminProgram = (programId: number) =>
       return response.data;
     },
     enabled: programId > 0,
+    // 수정 폼 초기값으로 쓰여 캐시가 남아 있어도 진입할 때마다 최신 상세를 다시 받는다
+    refetchOnMount: 'always',
   });

@@ -20,13 +20,14 @@ const ProgramRegistrationView = ({ programId }: ProgramRegistrationViewProps) =>
   const router = useRouter();
   const isEditMode = programId !== undefined;
   // 목록 응답에는 소개·신청 기간 등이 없어 수정 시 상세를 조회해 초기값으로 채운다
-  const { data: program, isError, isLoading } = useGetAdminProgram(programId ?? 0);
+  const { data: program, isError, isFetchedAfterMount } = useGetAdminProgram(programId ?? 0);
 
   const handleClose = () => router.push(PROGRAMS_PATH);
 
   const renderContent = () => {
     if (!isEditMode) return <ProgramRegistrationForm onClose={handleClose} />;
-    if (isLoading) {
+    // 폼은 마운트 시점 값으로 초기화돼 이후 갱신을 받지 않으므로 캐시가 아닌 이번 조회 결과로만 연다
+    if (!isFetchedAfterMount) {
       return (
         <p className="text-muted-foreground flex items-center gap-2 py-10 text-sm">
           <Loader2 className="size-4 animate-spin" />
