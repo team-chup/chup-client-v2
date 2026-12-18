@@ -9,7 +9,7 @@ export const PROGRAM_LOCATION_MAX_LENGTH = 200;
 export const PROGRAM_CAPACITY_MAX = 1000;
 export const PROGRAM_ATTACHMENT_MAX_COUNT = 5;
 
-interface ProgramRegistrationSchemaOptions {
+interface ProgramRegistrationSchemaOptionsType {
   // 수정 시 이미 확정된 인원. 정원을 이보다 줄일 수 없다
   enrolledCount?: number;
   // 서버는 비운 신청 기간을 기존 값 유지로 받아, 이미 등록된 신청 기간은 비울 수 없다
@@ -20,7 +20,7 @@ interface ProgramRegistrationSchemaOptions {
 export const createProgramRegistrationSchema = ({
   enrolledCount = 0,
   requiresApplicationPeriod = false,
-}: ProgramRegistrationSchemaOptions = {}) =>
+}: ProgramRegistrationSchemaOptionsType = {}) =>
   z
     .object({
       title: z
