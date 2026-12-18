@@ -17,17 +17,18 @@ import { toProgramFormData } from './toProgramFormData';
 interface PatchProgramParamsType {
   programId: number;
   body: ProgramRegistrationReqType;
-  retainedAttachmentIds: number[];
+  // 삭제할 기존 첨부파일 id
+  removeAttachmentIds: number[];
 }
 
 export const usePatchProgram = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ programId, body, retainedAttachmentIds }: PatchProgramParamsType) => {
+    mutationFn: async ({ programId, body, removeAttachmentIds }: PatchProgramParamsType) => {
       const response = await patch<ApiResponseType<AdminProgramDetailType>>(
         adminProgramUrl.patchProgram(programId),
-        toProgramFormData(body, retainedAttachmentIds),
+        toProgramFormData(body, { removeAttachmentIds }),
         { timeout: PROGRAM_UPLOAD_TIMEOUT },
       );
 

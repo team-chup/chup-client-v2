@@ -5,7 +5,7 @@ import type { AdminProgramDetailType } from '@/entities/program';
 import type { ProgramRegistrationReqType } from './schema';
 
 // datetime-local 입력은 초 단위를 받지 않으므로 서버 일시(YYYY-MM-DDTHH:mm:ss)를 분 단위로 자른다
-const toDateTimeInputValue = (value: string) => value.slice(0, 16);
+const toDateTimeInputValue = (value: string | null) => value?.slice(0, 16) ?? '';
 
 export const getProgramFormValues = (
   program?: AdminProgramDetailType,
@@ -13,15 +13,14 @@ export const getProgramFormValues = (
   program
     ? {
         title: program.title,
-        type: program.type,
-        description: program.description,
+        type: program.type ?? '',
+        description: program.description ?? '',
         speaker: program.speaker ?? '',
-        companyName: program.companyName ?? '',
-        place: program.place,
+        relatedCompany: program.relatedCompany ?? '',
+        location: program.location ?? '',
         startAt: toDateTimeInputValue(program.startAt),
-        endAt: toDateTimeInputValue(program.endAt),
-        applyStartAt: toDateTimeInputValue(program.applyStartAt),
-        applyEndAt: toDateTimeInputValue(program.applyEndAt),
+        applicationStartAt: toDateTimeInputValue(program.applicationStartAt),
+        applicationEndAt: toDateTimeInputValue(program.applicationEndAt),
         capacity: program.capacity,
         targetGrades: program.targetGrades,
         selectionType: program.selectionType,
@@ -29,14 +28,14 @@ export const getProgramFormValues = (
       }
     : {
         title: '',
+        type: '',
         description: '',
         speaker: '',
-        companyName: '',
-        place: '',
+        relatedCompany: '',
+        location: '',
         startAt: '',
-        endAt: '',
-        applyStartAt: '',
-        applyEndAt: '',
+        applicationStartAt: '',
+        applicationEndAt: '',
         capacity: Number.NaN,
         targetGrades: [],
         selectionType: 'FIRST_COME',

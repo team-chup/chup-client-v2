@@ -29,22 +29,25 @@ export interface AdminProgramType {
 export interface ProgramAttachmentType {
   id: number;
   fileName: string;
+  // 바이트 단위
+  fileSize: number;
 }
 
-// 백엔드 프로그램 상세 API가 아직 없어 가정한 응답 형태다. 확정되면 필드명을 맞춘다
+// 서버 ProgramResponse 전체. 상세 조회와 등록·수정 응답이 같은 형태다
 export interface AdminProgramDetailType extends AdminProgramType {
-  description: string;
-  // 연사·관련 기업은 없을 수 있다(예: 교내 모의면접)
+  createdAt: string | null;
+  // 상세 항목은 모두 선택 입력이라 비어 있으면 null이다
+  description: string | null;
   speaker: string | null;
-  companyName: string | null;
-  place: string;
-  // 신청 시작·마감 일시(ISO 8601 LocalDateTime)
-  applyStartAt: string;
-  applyEndAt: string;
+  relatedCompany: string | null;
+  location: string | null;
+  // 신청 시작·마감 일시(ISO 8601 LocalDateTime, KST). 둘 다 있거나 둘 다 null이다
+  applicationStartAt: string | null;
+  applicationEndAt: string | null;
+  // 빈 배열이면 전체 학년이 대상이다
   targetGrades: ProgramGradeType[];
+  // 등록 후에는 바꿀 수 없다
   selectionType: ProgramSelectionType;
-  // 선발이 확정된 인원. 정원은 이보다 작게 바꿀 수 없다
-  confirmedCount: number;
   attachments: ProgramAttachmentType[];
 }
 

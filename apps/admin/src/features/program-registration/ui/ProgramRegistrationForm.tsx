@@ -50,6 +50,13 @@ import FormField from './FormField';
 const isFormField = (field: string): field is keyof ProgramRegistrationReqType =>
   field in ProgramRegistrationSchema.shape;
 
+const isProgramCategory = (type: string): type is ProgramCategoryType =>
+  Object.hasOwn(PROGRAM_CATEGORY_META, type);
+
+// 서버의 유형은 자유 문자열이라 알려진 코드만 이름으로 바꾸고 나머지는 원문을 보여준다
+const getTypeLabel = (type: string) =>
+  isProgramCategory(type) ? PROGRAM_CATEGORY_META[type].label : type;
+
 interface ProgramRegistrationFormProps {
   // 수정할 프로그램 상세. 없으면 새 프로그램 등록
   program?: AdminProgramDetailType;
@@ -70,7 +77,12 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
     setValue,
     formState: { errors },
   } = useForm<ProgramRegistrationReqType>({
-    resolver: zodResolver(createProgramRegistrationSchema(program?.confirmedCount)),
+    resolver: zodResolver(
+      createProgramRegistrationSchema({
+        enrolledCount: program?.enrolledCount,
+        requiresApplicationPeriod: !!program?.applicationStartAt,
+      }),
+    ),
     defaultValues: getProgramFormValues(program),
   });
   const description = useWatch({ control, name: 'description' }) ?? '';
@@ -79,6 +91,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
   const attachmentCount = retainedAttachments.length + attachments.length;
   const isAttachmentFull = attachmentCount >= PROGRAM_ATTACHMENT_MAX_COUNT;
   const isPending = isPostPending || isPatchPending;
+  // 등록 폼에 없는 기존 유형도 수정 중에 지워지지 않도록 선택지에 남긴다
+  const typeOptions: string[] =
+    program?.type && !isProgramCategory(program.type)
+      ? [...PROGRAM_CATEGORIES, program.type]
+      : PROGRAM_CATEGORIES;
 
   const setServerError = (error: unknown) => {
     const { fieldErrors, message } = getServerValidationError(error);
@@ -118,7 +135,9 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
         {
           programId: program.id,
           body,
-          retainedAttachmentIds: retainedAttachments.map(({ id }) => id),
+          removeAttachmentIds: program.attachments
+            .filter(({ id }) => !retainedAttachments.some((attachment) => attachment.id === id))
+            .map(({ id }) => id),
         },
         { onSuccess: onClose, onError: setServerError },
       );
@@ -160,18 +179,16 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             name="type"
             render={({ field }) => (
               <FormField label="유형" htmlFor="program-type" error={errors.type?.message}>
-                <Select value={field.value ?? null} onValueChange={field.onChange}>
+                <Select value={field.value || null} onValueChange={field.onChange}>
                   <SelectTrigger id="program-type" className="w-full" aria-invalid={!!errors.type}>
                     <SelectValue placeholder="유형 선택">
-                      {(value: ProgramCategoryType | null) =>
-                        value ? PROGRAM_CATEGORY_META[value].label : '유형 선택'
-                      }
+                      {(value: string | null) => (value ? getTypeLabel(value) : '유형 선택')}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent side="bottom" align="start" alignItemWithTrigger={false}>
-                    {PROGRAM_CATEGORIES.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {PROGRAM_CATEGORY_META[category].label}
+                    {typeOptions.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {getTypeLabel(type)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -181,14 +198,14 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
           />
           <Controller
             control={control}
-            name="place"
+            name="location"
             render={({ field }) => (
-              <FormField label="장소" htmlFor="program-place" error={errors.place?.message}>
+              <FormField label="장소" htmlFor="program-location" error={errors.location?.message}>
                 <Input
                   {...field}
-                  id="program-place"
+                  id="program-location"
                   placeholder="예: 본관 시청각실"
-                  aria-invalid={!!errors.place}
+                  aria-invalid={!!errors.location}
                 />
               </FormField>
             )}
@@ -235,18 +252,18 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
           />
           <Controller
             control={control}
-            name="companyName"
+            name="relatedCompany"
             render={({ field }) => (
               <FormField
                 label="관련 기업 (선택)"
                 htmlFor="program-company"
-                error={errors.companyName?.message}
+                error={errors.relatedCompany?.message}
               >
                 <Input
                   {...field}
                   id="program-company"
                   placeholder="예: 더모먼트"
-                  aria-invalid={!!errors.companyName}
+                  aria-invalid={!!errors.relatedCompany}
                 />
               </FormField>
             )}
@@ -255,62 +272,12 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="startAt"
             render={({ field }) => (
-              <FormField label="진행 시작" htmlFor="program-start" error={errors.startAt?.message}>
+              <FormField label="진행 일시" htmlFor="program-start" error={errors.startAt?.message}>
                 <Input
                   {...field}
                   id="program-start"
                   type="datetime-local"
                   aria-invalid={!!errors.startAt}
-                />
-              </FormField>
-            )}
-          />
-          <Controller
-            control={control}
-            name="endAt"
-            render={({ field }) => (
-              <FormField label="진행 종료" htmlFor="program-end" error={errors.endAt?.message}>
-                <Input
-                  {...field}
-                  id="program-end"
-                  type="datetime-local"
-                  aria-invalid={!!errors.endAt}
-                />
-              </FormField>
-            )}
-          />
-          <Controller
-            control={control}
-            name="applyStartAt"
-            render={({ field }) => (
-              <FormField
-                label="신청 시작"
-                htmlFor="program-apply-start"
-                error={errors.applyStartAt?.message}
-              >
-                <Input
-                  {...field}
-                  id="program-apply-start"
-                  type="datetime-local"
-                  aria-invalid={!!errors.applyStartAt}
-                />
-              </FormField>
-            )}
-          />
-          <Controller
-            control={control}
-            name="applyEndAt"
-            render={({ field }) => (
-              <FormField
-                label="신청 마감"
-                htmlFor="program-apply-end"
-                error={errors.applyEndAt?.message}
-              >
-                <Input
-                  {...field}
-                  id="program-apply-end"
-                  type="datetime-local"
-                  aria-invalid={!!errors.applyEndAt}
                 />
               </FormField>
             )}
@@ -323,7 +290,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                 label="정원"
                 htmlFor="program-capacity"
                 error={errors.capacity?.message}
-                hint={program && `현재 확정된 인원은 ${program.confirmedCount}명이에요.`}
+                hint={program && `현재 확정된 인원은 ${program.enrolledCount}명이에요.`}
               >
                 <Input
                   ref={field.ref}
@@ -331,7 +298,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                   id="program-capacity"
                   type="number"
                   inputMode="numeric"
-                  min={Math.max(1, program?.confirmedCount ?? 0)}
+                  min={Math.max(1, program?.enrolledCount ?? 0)}
                   placeholder="예: 30"
                   value={Number.isNaN(field.value) ? '' : field.value}
                   onChange={(event) => field.onChange(event.target.valueAsNumber)}
@@ -341,10 +308,52 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
               </FormField>
             )}
           />
+          <Controller
+            control={control}
+            name="applicationStartAt"
+            render={({ field }) => (
+              <FormField
+                label={program?.applicationStartAt ? '신청 시작' : '신청 시작 (선택)'}
+                htmlFor="program-apply-start"
+                error={errors.applicationStartAt?.message}
+                hint={
+                  program?.applicationStartAt
+                    ? '등록된 신청 기간은 바꿀 수 있지만 비울 수는 없어요.'
+                    : '비워두면 진행 일시 전까지 언제든 신청할 수 있어요.'
+                }
+              >
+                <Input
+                  {...field}
+                  id="program-apply-start"
+                  type="datetime-local"
+                  aria-invalid={!!errors.applicationStartAt}
+                />
+              </FormField>
+            )}
+          />
+          <Controller
+            control={control}
+            name="applicationEndAt"
+            render={({ field }) => (
+              <FormField
+                label={program?.applicationEndAt ? '신청 마감' : '신청 마감 (선택)'}
+                htmlFor="program-apply-end"
+                error={errors.applicationEndAt?.message}
+              >
+                <Input
+                  {...field}
+                  id="program-apply-end"
+                  type="datetime-local"
+                  aria-invalid={!!errors.applicationEndAt}
+                />
+              </FormField>
+            )}
+          />
           <FormField
             label="대상 학년"
             labelId="program-grades-label"
             error={errors.targetGrades?.message}
+            hint={targetGrades.length === 0 && '선택하지 않으면 전체 학년이 대상이에요.'}
           >
             <div role="group" aria-labelledby="program-grades-label" className="flex gap-2">
               {PROGRAM_GRADES.map((grade) => (
@@ -368,7 +377,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                 label="선발 방식"
                 labelId="program-selection-label"
                 error={errors.selectionType?.message}
-                hint={field.value && PROGRAM_SELECTION_META[field.value].description}
+                hint={
+                  program
+                    ? '등록한 뒤에는 선발 방식을 바꿀 수 없어요.'
+                    : field.value && PROGRAM_SELECTION_META[field.value].description
+                }
                 className="sm:col-span-2"
               >
                 <div
@@ -382,6 +395,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                       type="button"
                       variant={field.value === selection ? 'default' : 'outline'}
                       aria-pressed={field.value === selection}
+                      disabled={!!program}
                       onClick={() => field.onChange(selection)}
                     >
                       {PROGRAM_SELECTION_META[selection].label}

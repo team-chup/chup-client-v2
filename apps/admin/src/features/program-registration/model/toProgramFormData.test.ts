@@ -9,47 +9,74 @@ const body = {
   type: 'MOCK_INTERVIEW',
   description: '1:1 모의면접',
   speaker: '',
-  companyName: '더모먼트',
-  place: '진로상담실',
+  relatedCompany: '더모먼트',
+  location: '진로상담실',
   startAt: '2026-12-22T09:00',
-  endAt: '2026-12-22T18:00',
-  applyStartAt: '2026-12-14T09:00',
-  applyEndAt: '2026-12-20T18:00',
+  applicationStartAt: '2026-12-14T09:00',
+  applicationEndAt: '2026-12-20T18:00',
   capacity: 20,
   targetGrades: [3],
   selectionType: 'REVIEW',
   attachments: [new File(['a'], 'guide.pdf'), new File(['b'], 'map.png')],
 };
 
-const readRequest = async (formData: FormData) =>
-  JSON.parse(await (formData.get('request') as Blob).text());
+const readProgram = async (formData: FormData) =>
+  JSON.parse(await (formData.get('program') as Blob).text());
 
-test('JSON request 파트와 첨부파일 파트를 나눠 담는다', async () => {
+test('JSON program 파트와 attachments 파트를 나눠 담는다', async () => {
   const formData = toProgramFormData(body);
-  const request = await readRequest(formData);
+  const program = await readProgram(formData);
 
-  assert.equal((formData.get('request') as Blob).type, 'application/json');
+  assert.equal((formData.get('program') as Blob).type, 'application/json');
+  assert.equal(formData.has('request'), false);
   assert.deepEqual(
     formData.getAll('attachments').map((file: File) => file.name),
     ['guide.pdf', 'map.png'],
   );
-  assert.equal('attachments' in request, false);
-  assert.equal(request.capacity, 20);
-  assert.deepEqual(request.targetGrades, [3]);
+  assert.deepEqual(program, {
+    title: '모의면접',
+    type: 'MOCK_INTERVIEW',
+    description: '1:1 모의면접',
+    speaker: '',
+    relatedCompany: '더모먼트',
+    location: '진로상담실',
+    startAt: '2026-12-22T09:00',
+    applicationStartAt: '2026-12-14T09:00',
+    applicationEndAt: '2026-12-20T18:00',
+    capacity: 20,
+    targetGrades: [3],
+    selectionType: 'REVIEW',
+  });
 });
 
-test('비어 있는 선택 입력은 null로 보낸다', async () => {
-  const request = await readRequest(toProgramFormData(body));
+test('비운 선택 텍스트는 수정 시 값을 지우도록 빈 문자열 그대로 보낸다', async () => {
+  const program = await readProgram(
+    toProgramFormData({ ...body, relatedCompany: '' }, { removeAttachmentIds: [] }),
+  );
 
-  assert.equal(request.speaker, null);
-  assert.equal(request.companyName, '더모먼트');
+  assert.equal(program.speaker, '');
+  assert.equal(program.relatedCompany, '');
 });
 
-test('등록에는 retainedAttachmentIds를 넣지 않고 수정에는 빈 배열도 그대로 보낸다', async () => {
-  assert.equal('retainedAttachmentIds' in (await readRequest(toProgramFormData(body))), false);
-  assert.deepEqual((await readRequest(toProgramFormData(body, []))).retainedAttachmentIds, []);
+test('비운 신청 기간은 null로, 비운 대상 학년은 빈 배열(전체 학년)로 보낸다', async () => {
+  const program = await readProgram(
+    toProgramFormData({ ...body, applicationStartAt: '', applicationEndAt: '', targetGrades: [] }),
+  );
+
+  assert.equal(program.applicationStartAt, null);
+  assert.equal(program.applicationEndAt, null);
+  assert.deepEqual(program.targetGrades, []);
+});
+
+test('수정 요청은 삭제할 첨부파일 id를 보내고 선발 방식은 보내지 않는다', async () => {
+  const created = await readProgram(toProgramFormData(body));
+  const modified = await readProgram(toProgramFormData(body, { removeAttachmentIds: [1, 3] }));
+
+  assert.equal('removeAttachmentIds' in created, false);
+  assert.deepEqual(modified.removeAttachmentIds, [1, 3]);
+  assert.equal('selectionType' in modified, false);
   assert.deepEqual(
-    (await readRequest(toProgramFormData(body, [1, 3]))).retainedAttachmentIds,
-    [1, 3],
+    (await readProgram(toProgramFormData(body, { removeAttachmentIds: [] }))).removeAttachmentIds,
+    [],
   );
 });
