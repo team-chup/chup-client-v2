@@ -43,6 +43,18 @@ test('필수 항목이 비어 있으면 항목별 오류를 낸다', () => {
   assert.deepEqual(paths.sort(), ['location', 'title', 'type']);
 });
 
+test('수정에서는 서버의 선택 항목인 유형·소개·장소를 비워둘 수 있다', () => {
+  const emptyDetails = { ...validBody, type: '', description: '', location: '' };
+
+  assert.deepEqual(getIssues(emptyDetails, { isEditMode: true }), []);
+  assert.deepEqual(
+    getIssues({ ...emptyDetails, title: '' }, { isEditMode: true }).map(
+      ({ path }: { path: string }) => path,
+    ),
+    ['title'],
+  );
+});
+
 test('대상 학년은 비워두면 전체 학년으로 통과한다', () => {
   assert.deepEqual(getIssues({ ...validBody, targetGrades: [] }), []);
 });

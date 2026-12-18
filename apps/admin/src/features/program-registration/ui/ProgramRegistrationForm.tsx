@@ -79,6 +79,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
   } = useForm<ProgramRegistrationReqType>({
     resolver: zodResolver(
       createProgramRegistrationSchema({
+        isEditMode: !!program,
         enrolledCount: program?.enrolledCount,
         requiresApplicationPeriod: !!program?.applicationStartAt,
       }),
@@ -178,7 +179,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="type"
             render={({ field }) => (
-              <FormField label="유형" htmlFor="program-type" error={errors.type?.message}>
+              <FormField
+                label={program ? '유형 (선택)' : '유형'}
+                htmlFor="program-type"
+                error={errors.type?.message}
+              >
                 <Select value={field.value || null} onValueChange={field.onChange}>
                   <SelectTrigger id="program-type" className="w-full" aria-invalid={!!errors.type}>
                     <SelectValue placeholder="유형 선택">
@@ -200,7 +205,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="location"
             render={({ field }) => (
-              <FormField label="장소" htmlFor="program-location" error={errors.location?.message}>
+              <FormField
+                label={program ? '장소 (선택)' : '장소'}
+                htmlFor="program-location"
+                error={errors.location?.message}
+              >
                 <Input
                   {...field}
                   id="program-location"
@@ -214,7 +223,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="description"
             render={({ field }) => (
-              <FormField label="소개" htmlFor="program-description" className="sm:col-span-2">
+              <FormField
+                label={program ? '소개 (선택)' : '소개'}
+                htmlFor="program-description"
+                className="sm:col-span-2"
+              >
                 <textarea
                   {...field}
                   id="program-description"
