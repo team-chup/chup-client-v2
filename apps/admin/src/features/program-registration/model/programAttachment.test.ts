@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const modulePath = './programAttachment.ts';
+const { PROGRAM_ATTACHMENT_MAX_SIZE, validateProgramAttachment } = await import(modulePath);
+
+const createFile = (name: string, type: string, size = 1) =>
+  new File([new Uint8Array(size)], name, { type });
+
+test('PDF·HWP·HWPX·이미지 첨부파일은 통과한다', () => {
+  assert.equal(validateProgramAttachment(createFile('안내.pdf', 'application/pdf')), null);
+  assert.equal(validateProgramAttachment(createFile('안내.HWP', '')), null);
+  assert.equal(validateProgramAttachment(createFile('안내.hwpx', '')), null);
+  assert.equal(validateProgramAttachment(createFile('포스터.png', 'image/png')), null);
+});
+
+test('허용하지 않는 형식은 거절한다', () => {
+  assert.equal(
+    validateProgramAttachment(createFile('setup.exe', 'application/octet-stream')),
+    'setup.exe: PDF, HWP, HWPX, 이미지 파일만 첨부할 수 있습니다.',
+  );
+});
+
+test('빈 파일과 20MB를 넘는 파일은 거절한다', () => {
+  assert.equal(
+    validateProgramAttachment(createFile('빈파일.pdf', 'application/pdf', 0)),
+    '빈파일.pdf: 빈 파일은 첨부할 수 없습니다.',
+  );
+  assert.equal(
+    validateProgramAttachment(
+      createFile('큰파일.pdf', 'application/pdf', PROGRAM_ATTACHMENT_MAX_SIZE + 1),
+    ),
+    '큰파일.pdf: 파일 크기는 20MB를 초과할 수 없습니다.',
+  );
+  assert.equal(
+    validateProgramAttachment(
+      createFile('딱맞는파일.pdf', 'application/pdf', PROGRAM_ATTACHMENT_MAX_SIZE),
+    ),
+    null,
+  );
+});
