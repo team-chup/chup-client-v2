@@ -29,7 +29,10 @@ import {
 import { useDeleteProgram } from '../model/useDeleteProgram';
 import { usePatchProgramStatus } from '../model/usePatchProgramStatus';
 
-type ProgramDialogType = 'delete' | 'cancel';
+type ProgramDialogType = 'delete' | 'cancel' | 'reopen';
+
+// 끝난 프로그램을 다른 상태로 되돌리면 신청을 다시 받거나 학생 신청에 영향을 주므로 확인을 거친다
+const REOPEN_CONFIRM_STATUSES: ProgramStatusType[] = ['CANCELED', 'FINISHED'];
 
 interface ProgramActionsButtonProps {
   program: AdminProgramType;
@@ -39,6 +42,11 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
   // 닫히는 애니메이션 동안 내용이 바뀌지 않도록 다이얼로그 종류는 닫아도 유지한다
   const [dialog, setDialog] = useState<ProgramDialogType>('delete');
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
+  // 변경 후 목록이 다시 불러와져도 닫히는 동안 문구가 바뀌지 않도록 변경 전 상태도 함께 기억한다
+  const [reopen, setReopen] = useState<{ from: ProgramStatusType; to: ProgramStatusType }>({
+    from: 'CANCELED',
+    to: 'RECRUITING',
+  });
   const { mutate: patchProgramStatus, isPending: isStatusPending } = usePatchProgramStatus();
   const { mutate: deleteProgram, isPending: isDeletePending } = useDeleteProgram();
   const hasApplicants = program.applicantCount > 0;
@@ -58,11 +66,19 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
       openDialog('cancel');
       return;
     }
+    if (REOPEN_CONFIRM_STATUSES.includes(program.status)) {
+      setReopen({ from: program.status, to: status });
+      openDialog('reopen');
+      return;
+    }
     patchProgramStatus({ programId: program.id, status });
   };
 
   const handleCancel = () =>
     patchProgramStatus({ programId: program.id, status: 'CANCELED' }, { onSuccess: closeDialog });
+
+  const handleReopen = () =>
+    patchProgramStatus({ programId: program.id, status: reopen.to }, { onSuccess: closeDialog });
 
   const handleDelete = () => deleteProgram(program.id, { onSuccess: closeDialog });
 
@@ -80,6 +96,26 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
             </Button>
             <Button variant="destructive" disabled={isStatusPending} onClick={handleCancel}>
               프로그램 취소
+            </Button>
+          </div>
+        </>
+      );
+    }
+
+    if (dialog === 'reopen') {
+      return (
+        <>
+          <DialogTitle>{program.title}의 상태를 바꿀까요?</DialogTitle>
+          <p className="text-muted-foreground mt-2 text-sm">
+            {`'${PROGRAM_STATUS_META[reopen.from].label}' 상태인 프로그램을 '${PROGRAM_STATUS_META[reopen.to].label}' 상태로 바꿔요.`}
+            {reopen.to === 'RECRUITING' && ' 학생들의 신청을 다시 받게 돼요.'}
+          </p>
+          <div className="mt-6 flex justify-end gap-2">
+            <Button variant="outline" onClick={closeDialog}>
+              닫기
+            </Button>
+            <Button disabled={isStatusPending} onClick={handleReopen}>
+              상태 변경
             </Button>
           </div>
         </>
