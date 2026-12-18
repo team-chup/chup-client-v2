@@ -1,44 +1,53 @@
+// 프로그램 등록 폼에서 고르는 유형 코드다. 서버의 type은 자유 문자열이라 이 밖의 값이 올 수 있다
 export type ProgramCategoryType =
   'LECTURE' | 'MENTORING' | 'MOCK_INTERVIEW' | 'COMPANY_BRIEFING' | 'ETC';
 
-export type ProgramStatusType = 'RECRUITING' | 'CLOSED' | 'FINISHED' | 'CANCELED';
+// 서버 ProgramStatus. 취소(CANCELLED)·종료(ENDED)된 프로그램은 다른 상태로 바꿀 수 없다
+export type ProgramStatusType = 'OPEN' | 'CLOSED' | 'ENDED' | 'CANCELLED';
 
 export type ProgramSelectionType = 'FIRST_COME' | 'REVIEW';
 
 export type ProgramGradeType = 1 | 2 | 3;
 
-// 백엔드 프로그램 API가 아직 없어 가정한 응답 형태다. 확정되면 필드명을 맞춘다
+// 서버 ProgramResponse 중 목록에서 쓰는 필드
 export interface AdminProgramType {
   id: number;
   title: string;
-  type: ProgramCategoryType;
-  // 진행 시작·종료 일시(ISO 8601 LocalDateTime)
+  // 유형은 서버에서 선택 입력인 자유 문자열(최대 50자)이다
+  type: string | null;
+  // 진행 일시(ISO 8601 LocalDateTime, KST). 종료 일시는 따로 없다
   startAt: string;
-  endAt: string;
   status: ProgramStatusType;
+  // 검토 대기·미선발을 포함한 전체 신청 수
   applicantCount: number;
+  // 선발이 확정되어 정원에 반영된 인원
+  enrolledCount: number;
   capacity: number;
+  remainingSeats: number;
 }
 
 export interface ProgramAttachmentType {
   id: number;
   fileName: string;
+  // 바이트 단위
+  fileSize: number;
 }
 
-// 백엔드 프로그램 상세 API가 아직 없어 가정한 응답 형태다. 확정되면 필드명을 맞춘다
+// 서버 ProgramResponse 전체. 상세 조회와 등록·수정 응답이 같은 형태다
 export interface AdminProgramDetailType extends AdminProgramType {
-  description: string;
-  // 연사·관련 기업은 없을 수 있다(예: 교내 모의면접)
+  createdAt: string | null;
+  // 상세 항목은 모두 선택 입력이라 비어 있으면 null이다
+  description: string | null;
   speaker: string | null;
-  companyName: string | null;
-  place: string;
-  // 신청 시작·마감 일시(ISO 8601 LocalDateTime)
-  applyStartAt: string;
-  applyEndAt: string;
+  relatedCompany: string | null;
+  location: string | null;
+  // 신청 시작·마감 일시(ISO 8601 LocalDateTime, KST). 둘 다 있거나 둘 다 null이다
+  applicationStartAt: string | null;
+  applicationEndAt: string | null;
+  // 빈 배열이면 전체 학년이 대상이다
   targetGrades: ProgramGradeType[];
+  // 등록 후에는 바꿀 수 없다
   selectionType: ProgramSelectionType;
-  // 선발이 확정된 인원. 정원은 이보다 작게 바꿀 수 없다
-  confirmedCount: number;
   attachments: ProgramAttachmentType[];
 }
 
@@ -54,14 +63,14 @@ export const PROGRAM_STATUS_META: Record<
   ProgramStatusType,
   { label: string; variant: 'default' | 'secondary' | 'destructive'; className?: string }
 > = {
-  RECRUITING: {
+  OPEN: {
     label: '모집중',
     variant: 'default',
     className: 'bg-primary/10 text-primary hover:bg-primary/10',
   },
   CLOSED: { label: '마감', variant: 'secondary' },
-  FINISHED: { label: '종료', variant: 'secondary', className: 'text-muted-foreground' },
-  CANCELED: { label: '취소', variant: 'destructive' },
+  ENDED: { label: '종료', variant: 'secondary', className: 'text-muted-foreground' },
+  CANCELLED: { label: '취소', variant: 'destructive' },
 };
 
 export const PROGRAM_CATEGORIES = Object.keys(PROGRAM_CATEGORY_META) as ProgramCategoryType[];

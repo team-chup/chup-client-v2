@@ -7,18 +7,26 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminProgramQueryKeys, adminProgramUrl } from '@/entities/program';
 import { getServerValidationError } from '@/shared/lib/getServerValidationError';
 
+interface DeleteProgramParamsType {
+  programId: number;
+  // 신청 내역이 있으면 서버가 삭제 대신 취소하므로 안내 문구를 고르는 데 쓴다
+  hasApplicants: boolean;
+}
+
 export const useDeleteProgram = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (programId: number) => {
+    mutationFn: async ({ programId }: DeleteProgramParamsType) => {
       await del<void>(adminProgramUrl.deleteProgram(programId));
     },
-    onSuccess: () => {
+    onSuccess: (_, { hasApplicants }) => {
       queryClient.invalidateQueries({ queryKey: adminProgramQueryKeys.all() });
-      toast.success('프로그램이 삭제되었습니다.');
+      toast.success(
+        hasApplicants ? '신청 내역이 있어 프로그램을 취소했습니다.' : '프로그램이 삭제되었습니다.',
+      );
     },
-    // 목록을 본 뒤 신청자가 생기면 서버가 삭제를 거절하므로(예: 409) 목록을 다시 불러와 취소 안내로 넘어가게 한다
+    // 다른 관리자가 먼저 삭제했을 수 있어(404) 목록을 다시 불러와 맞춘다
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: adminProgramQueryKeys.all() });
       toast.error(getServerValidationError(error).message ?? '프로그램 삭제에 실패했습니다.');
