@@ -181,6 +181,8 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
                 <DropdownMenuRadioItem
                   key={status}
                   value={status}
+                  // 확인 다이얼로그가 열린 메뉴 위에 겹치지 않도록 고르면 메뉴를 닫는다
+                  closeOnClick
                   disabled={isStatusPending || !canChangeProgramStatus(program, status)}
                 >
                   {PROGRAM_STATUS_META[status].label}
