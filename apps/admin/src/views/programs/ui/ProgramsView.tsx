@@ -103,7 +103,8 @@ const ProgramsView = () => {
                     </td>
                   </tr>
                 )}
-                {isError && (
+                {/* 재조회가 실패해도 기존 목록은 남으므로 보여줄 데이터가 없을 때만 오류를 표시한다 */}
+                {isError && !programs && (
                   <tr>
                     <td
                       colSpan={TABLE_COLUMN_COUNT}
@@ -114,7 +115,7 @@ const ProgramsView = () => {
                     </td>
                   </tr>
                 )}
-                {!isPending && !isError && filteredPrograms.length === 0 && (
+                {programs && filteredPrograms.length === 0 && (
                   <tr>
                     <td
                       colSpan={TABLE_COLUMN_COUNT}
