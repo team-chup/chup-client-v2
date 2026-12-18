@@ -10,7 +10,7 @@ const UPCOMING = '2026-12-21T10:00:00';
 
 const labels = (
   status: string,
-  attendance: string | null,
+  attendance: string | null | undefined,
   programStatus: string,
   startAt: string,
 ) =>
@@ -35,6 +35,12 @@ test('출석은 프로그램이 시작한 뒤 확정된 신청자만 기록하�
   assert.deepEqual(labels('CONFIRMED', null, 'CLOSED', STARTED), ['출석', '불참']);
   assert.deepEqual(labels('CONFIRMED', 'PRESENT', 'ENDED', STARTED), ['불참', '기록 취소']);
   assert.deepEqual(labels('CONFIRMED', 'ABSENT', 'ENDED', STARTED), ['출석', '기록 취소']);
+});
+
+test('계약에 없는 상태·출석 값이면 처리 버튼을 보여주지 않는다', () => {
+  assert.deepEqual(labels('CONFIRMED', 'LATE', 'CLOSED', STARTED), []);
+  assert.deepEqual(labels('CONFIRMED', undefined, 'CLOSED', STARTED), []);
+  assert.deepEqual(labels('WAITLISTED', null, 'CLOSED', STARTED), []);
 });
 
 test('취소된 프로그램에는 출석을 기록할 수 없다', () => {

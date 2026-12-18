@@ -35,5 +35,8 @@ export const getApplicantActions = (
       return [PRESENT, CLEAR];
     case null:
       return [PRESENT, ABSENT];
+    // 계약에 없는 값이 와도 페이지가 깨지지 않도록 처리 버튼만 숨긴다
+    default:
+      return [];
   }
 };
