@@ -215,7 +215,8 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                     </td>
                   </tr>
                 )}
-                {isError && (
+                {/* refetch만 실패하면 이전 목록이 남아 있어 오류 행 대신 목록을 유지한다 */}
+                {isError && !applicants && (
                   <tr>
                     <td
                       colSpan={TABLE_COLUMN_COUNT}
@@ -226,7 +227,7 @@ const ProgramApplicantsView = ({ programId }: ProgramApplicantsViewProps) => {
                     </td>
                   </tr>
                 )}
-                {!isPending && !isError && filteredApplicants.length === 0 && (
+                {applicants && filteredApplicants.length === 0 && (
                   <tr>
                     <td
                       colSpan={TABLE_COLUMN_COUNT}

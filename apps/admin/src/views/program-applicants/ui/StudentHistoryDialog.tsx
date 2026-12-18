@@ -64,7 +64,7 @@ const StudentHistoryDialog = ({ student, isOpen, onClose }: StudentHistoryDialog
               이력을 불러오는 중이에요.
             </p>
           )}
-          {isError && (
+          {isError && !attendances && (
             <p className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
               <CircleAlert className="size-4" />
               이력을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
