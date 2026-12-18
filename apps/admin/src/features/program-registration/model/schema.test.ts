@@ -124,6 +124,12 @@ test('신청 마감은 신청 시작보다 늦고 진행 일시보다 늦을 수
   assert.deepEqual(getIssues({ ...validBody, applicationEndAt: '2026-12-21T14:00' }), []);
 });
 
+test('진행 일시를 비우면 신청 기간이 아닌 진행 일시 오류만 낸다', () => {
+  assert.deepEqual(getIssues({ ...validBody, startAt: '' }), [
+    { path: 'startAt', message: '진행 일시를 선택해주세요.' },
+  ]);
+});
+
 test('첨부파일은 5개까지 등록할 수 있다', () => {
   const files = Array.from({ length: 6 }, (_, index) => new File(['a'], `file-${index}.pdf`));
 

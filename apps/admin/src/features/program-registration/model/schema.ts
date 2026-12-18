@@ -107,7 +107,7 @@ export const createProgramRegistrationSchema = ({
       }
       if (applicationStartAt >= applicationEndAt) {
         addIssue('applicationEndAt', '신청 마감 일시는 신청 시작 일시보다 늦어야 합니다.');
-      } else if (applicationEndAt > startAt) {
+      } else if (startAt && applicationEndAt > startAt) {
         addIssue('applicationEndAt', '신청 마감 일시는 진행 일시보다 늦을 수 없습니다.');
       }
     });
