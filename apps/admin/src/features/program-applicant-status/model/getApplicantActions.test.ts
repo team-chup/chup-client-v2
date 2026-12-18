@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+// KST가 아닌 환경에서도 startAt을 KST로 해석하는지 함께 확인한다
+process.env.TZ = 'UTC';
+
 const modulePath = './getApplicantActions.ts';
 const { getApplicantActions } = await import(modulePath);
 
-const NOW = new Date('2026-12-20T12:00:00');
+const NOW = new Date('2026-12-20T12:00:00+09:00');
 const STARTED = '2026-12-20T10:00:00';
 const UPCOMING = '2026-12-21T10:00:00';
 
@@ -35,6 +38,11 @@ test('출석은 프로그램이 시작한 뒤 확정된 신청자만 기록하�
   assert.deepEqual(labels('CONFIRMED', null, 'CLOSED', STARTED), ['출석', '불참']);
   assert.deepEqual(labels('CONFIRMED', 'PRESENT', 'ENDED', STARTED), ['불참', '기록 취소']);
   assert.deepEqual(labels('CONFIRMED', 'ABSENT', 'ENDED', STARTED), ['출석', '기록 취소']);
+});
+
+test('출석은 브라우저 타임존과 관계없이 KST 시작 시각부터 기록할 수 있다', () => {
+  assert.deepEqual(labels('CONFIRMED', null, 'CLOSED', '2026-12-20T12:00:00'), ['출석', '불참']);
+  assert.deepEqual(labels('CONFIRMED', null, 'CLOSED', '2026-12-20T12:00:01'), []);
 });
 
 test('계약에 없는 상태·출석 값이면 처리 버튼을 보여주지 않는다', () => {

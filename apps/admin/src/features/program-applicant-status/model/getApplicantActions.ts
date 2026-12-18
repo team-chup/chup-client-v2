@@ -11,6 +11,9 @@ const PRESENT: ApplicantActionType = { kind: 'attendance', attendance: 'PRESENT'
 const ABSENT: ApplicantActionType = { kind: 'attendance', attendance: 'ABSENT', label: '불참' };
 const CLEAR: ApplicantActionType = { kind: 'attendance', attendance: null, label: '기록 취소' };
 
+// startAt은 타임존 없는 KST LocalDateTime이라 브라우저 타임존과 관계없이 KST로 해석한다
+export const getProgramStartTime = (startAt: string) => new Date(`${startAt}+09:00`).getTime();
+
 // 서버 규칙을 따른다
 // - 선발 여부는 검토 대기(PENDING) 신청만, 종료·취소되지 않은 프로그램에서 정할 수 있다
 // - 출석은 확정된 신청자만, 취소되지 않은 프로그램이 시작한 뒤에 기록·수정·삭제할 수 있다
@@ -24,7 +27,7 @@ export const getApplicantActions = (
   }
 
   const isAttendanceOpen =
-    program.status !== 'CANCELLED' && now.getTime() >= new Date(program.startAt).getTime();
+    program.status !== 'CANCELLED' && now.getTime() >= getProgramStartTime(program.startAt);
 
   if (status !== 'CONFIRMED' || !isAttendanceOpen) return [];
 
