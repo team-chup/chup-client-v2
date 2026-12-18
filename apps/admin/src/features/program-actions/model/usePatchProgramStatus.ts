@@ -18,10 +18,10 @@ interface PatchProgramStatusParamsType {
 }
 
 const STATUS_CHANGED_MESSAGE: Record<ProgramStatusType, string> = {
-  RECRUITING: '프로그램을 모집중으로 변경했습니다.',
+  OPEN: '프로그램을 모집중으로 변경했습니다.',
   CLOSED: '프로그램 모집을 마감했습니다.',
-  FINISHED: '프로그램을 종료 처리했습니다.',
-  CANCELED: '프로그램을 취소했습니다.',
+  ENDED: '프로그램을 종료 처리했습니다.',
+  CANCELLED: '프로그램을 취소했습니다.',
 };
 
 export const usePatchProgramStatus = () => {
@@ -40,7 +40,10 @@ export const usePatchProgramStatus = () => {
       queryClient.invalidateQueries({ queryKey: adminProgramQueryKeys.all() });
       toast.success(STATUS_CHANGED_MESSAGE[status]);
     },
-    onError: (error) =>
-      toast.error(getServerValidationError(error).message ?? '프로그램 상태 변경에 실패했습니다.'),
+    // 목록을 본 뒤 다른 관리자가 상태를 바꿨으면 서버가 거절(409)하므로 목록을 다시 불러와 맞춘다
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: adminProgramQueryKeys.all() });
+      toast.error(getServerValidationError(error).message ?? '프로그램 상태 변경에 실패했습니다.');
+    },
   });
 };

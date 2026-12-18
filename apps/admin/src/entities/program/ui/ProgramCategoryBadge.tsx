@@ -3,14 +3,22 @@ import { Badge } from '@chup/ui';
 import { PROGRAM_CATEGORY_META, type ProgramCategoryType } from '../model/types';
 
 interface ProgramCategoryBadgeProps {
-  type: ProgramCategoryType;
+  type: string | null;
 }
 
-// 응답 형태가 가정한 계약이라 모르는 유형이 와도 목록이 깨지지 않도록 원문을 보여준다
-const ProgramCategoryBadge = ({ type }: ProgramCategoryBadgeProps) => (
-  <Badge variant="outline">
-    {(PROGRAM_CATEGORY_META[type] as { label: string } | undefined)?.label ?? type}
-  </Badge>
-);
+const isProgramCategory = (type: string): type is ProgramCategoryType =>
+  Object.hasOwn(PROGRAM_CATEGORY_META, type);
+
+// 서버의 유형은 선택 입력인 자유 문자열이라 알려진 코드만 이름으로 바꾸고 나머지는 원문을 보여준다
+const ProgramCategoryBadge = ({ type }: ProgramCategoryBadgeProps) => {
+  const label = type?.trim();
+
+  if (!label) return <span className="text-muted-foreground">-</span>;
+  return (
+    <Badge variant="outline">
+      {isProgramCategory(label) ? PROGRAM_CATEGORY_META[label].label : label}
+    </Badge>
+  );
+};
 
 export default ProgramCategoryBadge;
