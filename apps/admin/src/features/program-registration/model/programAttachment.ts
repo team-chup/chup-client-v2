@@ -27,3 +27,17 @@ export const validateProgramAttachment = (file: File): string | null => {
 
   return null;
 };
+
+// 남은 개수만큼만 추가하고, 넘쳐서 빠진 파일 수를 함께 돌려줘 화면에서 안내할 수 있게 한다
+export const addProgramAttachments = (
+  currentFiles: File[],
+  newFiles: File[],
+  availableCount: number,
+) => {
+  const files = [...currentFiles, ...newFiles];
+
+  return {
+    attachments: files.slice(0, availableCount),
+    excludedCount: Math.max(0, files.length - availableCount),
+  };
+};
