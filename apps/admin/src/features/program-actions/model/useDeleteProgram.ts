@@ -9,8 +9,6 @@ import { getServerValidationError } from '@/shared/lib/getServerValidationError'
 
 interface DeleteProgramParamsType {
   programId: number;
-  // 신청 내역이 있으면 서버가 삭제 대신 취소하므로 안내 문구를 고르는 데 쓴다
-  hasApplicants: boolean;
 }
 
 export const useDeleteProgram = () => {
@@ -20,10 +18,11 @@ export const useDeleteProgram = () => {
     mutationFn: async ({ programId }: DeleteProgramParamsType) => {
       await del<void>(adminProgramUrl.deleteProgram(programId));
     },
-    onSuccess: (_, { hasApplicants }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminProgramQueryKeys.all() });
+      // 서버 응답에 삭제·취소 구분이 없고 목록을 연 뒤 신청자가 바뀔 수 있어 두 경우를 모두 안내한다
       toast.success(
-        hasApplicants ? '신청 내역이 있어 프로그램을 취소했습니다.' : '프로그램이 삭제되었습니다.',
+        '삭제 요청을 처리했습니다. 신청 내역이 있는 프로그램은 삭제되지 않고 취소됩니다.',
       );
     },
     // 다른 관리자가 먼저 삭제했을 수 있어(404) 목록을 다시 불러와 맞춘다

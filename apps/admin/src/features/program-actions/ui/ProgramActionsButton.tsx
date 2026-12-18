@@ -84,8 +84,7 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
   const handleConfirmStatus = (status: ProgramStatusType) =>
     patchProgramStatus({ programId: program.id, status }, { onSettled: closeDialog });
 
-  const handleDelete = () =>
-    deleteProgram({ programId: program.id, hasApplicants }, { onSettled: closeDialog });
+  const handleDelete = () => deleteProgram({ programId: program.id }, { onSettled: closeDialog });
 
   const renderConfirmDialog = ({
     title,
