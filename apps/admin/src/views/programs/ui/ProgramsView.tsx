@@ -92,7 +92,7 @@ const ProgramsView = () => {
                   <th className="px-5 py-3 font-medium">유형</th>
                   <th className="px-5 py-3 font-medium">일시</th>
                   <th className="px-5 py-3 font-medium">상태</th>
-                  <th className="px-5 py-3 font-medium">신청 / 정원</th>
+                  <th className="px-5 py-3 font-medium">확정 / 정원</th>
                   <th className="px-5 py-3">
                     <span className="sr-only">관리</span>
                   </th>
@@ -141,18 +141,23 @@ const ProgramsView = () => {
                       <ProgramCategoryBadge type={program.type} />
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap tabular-nums">
-                      {formatProgramSchedule(program.startAt, program.endAt)}
+                      {formatProgramSchedule(program.startAt)}
                     </td>
                     <td className="px-5 py-4">
                       <ProgramStatusBadge status={program.status} />
                     </td>
-                    <td
-                      className={cn(
-                        'px-5 py-4 tabular-nums',
-                        program.applicantCount >= program.capacity && 'text-destructive',
-                      )}
-                    >
-                      {program.applicantCount} / {program.capacity}명
+                    {/* 정원과 비교하는 값은 확정 인원이다. 검토 후 선발은 신청이 정원보다 많을 수 있어 전체 신청 수는 따로 보여준다 */}
+                    <td className="px-5 py-4 whitespace-nowrap tabular-nums">
+                      <span
+                        className={cn(
+                          program.enrolledCount >= program.capacity && 'text-destructive',
+                        )}
+                      >
+                        {program.enrolledCount} / {program.capacity}명
+                      </span>
+                      <span className="text-muted-foreground block text-xs">
+                        신청 {program.applicantCount}명
+                      </span>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <ProgramActionsButton program={program} />

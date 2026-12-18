@@ -6,8 +6,13 @@ interface ProgramStatusBadgeProps {
   status: ProgramStatusType;
 }
 
+// 응답 형태가 가정한 계약이라 모르는 상태가 와도 목록이 깨지지 않도록 원문을 보여준다
 const ProgramStatusBadge = ({ status }: ProgramStatusBadgeProps) => {
-  const { label, variant, className } = PROGRAM_STATUS_META[status];
+  const { label, variant, className } = (PROGRAM_STATUS_META[status] as
+    (typeof PROGRAM_STATUS_META)[ProgramStatusType] | undefined) ?? {
+    label: status,
+    variant: 'secondary',
+  };
 
   return (
     <Badge variant={variant} className={className}>

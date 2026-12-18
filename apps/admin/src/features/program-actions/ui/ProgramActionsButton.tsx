@@ -28,23 +28,32 @@ import {
   type ProgramStatusType,
 } from '@/entities/program';
 
+import { canChangeProgramStatus, isFinalProgramStatus } from '../model/programStatusTransition';
 import { useDeleteProgram } from '../model/useDeleteProgram';
 import { usePatchProgramStatus } from '../model/usePatchProgramStatus';
 
-type ProgramDialogType = 'delete' | 'cancel';
+// 삭제 다이얼로그는 신청자 유무에 따라 세 가지로 나뉜다.
+// 서버는 신청 내역이 있으면 삭제 대신 취소하고, 이미 취소된 프로그램이면 아무것도 하지 않는다
+type ProgramDialogType = 'cancel' | 'end' | 'delete' | 'deleteAsCancel' | 'deleteBlocked';
 
 interface ProgramActionsButtonProps {
   program: AdminProgramType;
 }
 
 const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
-  // 닫히는 애니메이션 동안 내용이 바뀌지 않도록 다이얼로그 종류는 닫아도 유지한다
+  // 닫히는 애니메이션 동안 내용이 바뀌지 않도록 다이얼로그 종류는 열 때 정하고 닫아도 유지한다
   const [dialog, setDialog] = useState<ProgramDialogType>('delete');
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const { mutate: patchProgramStatus, isPending: isStatusPending } = usePatchProgramStatus();
   const { mutate: deleteProgram, isPending: isDeletePending } = useDeleteProgram();
   const hasApplicants = program.applicantCount > 0;
-  const isCanceled = program.status === 'CANCELED';
+  const isFinal = isFinalProgramStatus(program.status);
+
+  const statusHint = isFinal
+    ? '취소·종료된 프로그램은 상태를 바꿀 수 없어요.'
+    : !canChangeProgramStatus(program, 'OPEN')
+      ? '진행 일시가 지나 모집중으로 바꿀 수 없어요.'
+      : null;
 
   const openDialog = (type: ProgramDialogType) => {
     setDialog(type);
@@ -53,83 +62,106 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
 
   const closeDialog = () => setIsDialogOpen(false);
 
+  const openDeleteDialog = () => {
+    if (!hasApplicants) openDialog('delete');
+    else if (program.status === 'CANCELLED') openDialog('deleteBlocked');
+    else openDialog('deleteAsCancel');
+  };
+
   const handleStatusChange = (status: ProgramStatusType) => {
-    if (status === program.status) return;
-    // 취소는 학생 신청에 영향을 주므로 한 번 더 확인한다
-    if (status === 'CANCELED') {
+    if (status === program.status || !canChangeProgramStatus(program, status)) return;
+    // 취소·종료는 되돌릴 수 없으므로 한 번 더 확인한다
+    if (status === 'CANCELLED') {
       openDialog('cancel');
+      return;
+    }
+    if (status === 'ENDED') {
+      openDialog('end');
       return;
     }
     patchProgramStatus({ programId: program.id, status });
   };
 
-  const handleCancel = () =>
-    patchProgramStatus({ programId: program.id, status: 'CANCELED' }, { onSuccess: closeDialog });
+  const handleConfirmStatus = (status: ProgramStatusType) =>
+    patchProgramStatus({ programId: program.id, status }, { onSuccess: closeDialog });
 
-  const handleDelete = () => deleteProgram(program.id, { onSuccess: closeDialog });
+  const handleDelete = () =>
+    deleteProgram({ programId: program.id, hasApplicants }, { onSuccess: closeDialog });
+
+  const renderConfirmDialog = ({
+    title,
+    description,
+    actionLabel,
+    isPending,
+    onConfirm,
+  }: {
+    title: string;
+    description: string;
+    actionLabel: string;
+    isPending: boolean;
+    onConfirm: () => void;
+  }) => (
+    <>
+      <DialogTitle>{title}</DialogTitle>
+      <p className="text-muted-foreground mt-2 text-sm">{description}</p>
+      <div className="mt-6 flex justify-end gap-2">
+        <Button variant="outline" onClick={closeDialog}>
+          닫기
+        </Button>
+        <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
+          {actionLabel}
+        </Button>
+      </div>
+    </>
+  );
 
   const renderDialogBody = () => {
-    if (dialog === 'cancel') {
-      return (
-        <>
-          <DialogTitle>{program.title}을(를) 취소할까요?</DialogTitle>
-          <p className="text-muted-foreground mt-2 text-sm">
-            취소한 프로그램은 더 이상 신청을 받지 않아요.
-          </p>
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" onClick={closeDialog}>
-              닫기
-            </Button>
-            <Button variant="destructive" disabled={isStatusPending} onClick={handleCancel}>
-              프로그램 취소
-            </Button>
-          </div>
-        </>
-      );
+    switch (dialog) {
+      case 'cancel':
+        return renderConfirmDialog({
+          title: `${program.title}을(를) 취소할까요?`,
+          description: '취소한 프로그램은 신청을 받지 않으며 다른 상태로 되돌릴 수 없어요.',
+          actionLabel: '프로그램 취소',
+          isPending: isStatusPending,
+          onConfirm: () => handleConfirmStatus('CANCELLED'),
+        });
+      case 'end':
+        return renderConfirmDialog({
+          title: `${program.title}을(를) 종료할까요?`,
+          description: '종료한 프로그램은 다른 상태로 되돌릴 수 없어요.',
+          actionLabel: '종료',
+          isPending: isStatusPending,
+          onConfirm: () => handleConfirmStatus('ENDED'),
+        });
+      case 'delete':
+        return renderConfirmDialog({
+          title: `${program.title}을(를) 삭제할까요?`,
+          description: '삭제한 프로그램은 복구할 수 없어요.',
+          actionLabel: '삭제',
+          isPending: isDeletePending,
+          onConfirm: handleDelete,
+        });
+      case 'deleteAsCancel':
+        return renderConfirmDialog({
+          title: '삭제 대신 취소돼요',
+          description: `신청자 ${program.applicantCount}명의 신청 내역을 보존하기 위해 프로그램을 삭제하지 않고 취소해요. 취소한 프로그램은 다른 상태로 되돌릴 수 없어요.`,
+          actionLabel: '프로그램 취소',
+          isPending: isDeletePending,
+          onConfirm: handleDelete,
+        });
+      case 'deleteBlocked':
+        return (
+          <>
+            <DialogTitle>프로그램을 삭제할 수 없어요</DialogTitle>
+            <p className="text-muted-foreground mt-2 text-sm">
+              {`신청자가 ${program.applicantCount}명 있어 신청 내역을 보존해야 해요. 이미 취소된 프로그램이에요.`}
+            </p>
+            <div className="mt-6 flex justify-end">
+              <Button onClick={closeDialog}>확인</Button>
+            </div>
+          </>
+        );
     }
-
-    if (!hasApplicants) {
-      return (
-        <>
-          <DialogTitle>{program.title}을(를) 삭제할까요?</DialogTitle>
-          <p className="text-muted-foreground mt-2 text-sm">삭제한 프로그램은 복구할 수 없어요.</p>
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="outline" onClick={closeDialog}>
-              닫기
-            </Button>
-            <Button variant="destructive" disabled={isDeletePending} onClick={handleDelete}>
-              삭제
-            </Button>
-          </div>
-        </>
-      );
-    }
-
-    // 신청 이력을 남기기 위해 신청자가 있는 프로그램은 삭제 대신 취소 처리한다
-    return (
-      <>
-        <DialogTitle>프로그램을 삭제할 수 없어요</DialogTitle>
-        <p className="text-muted-foreground mt-2 text-sm">
-          {isCanceled
-            ? `신청자가 ${program.applicantCount}명 있어 삭제할 수 없어요. 이미 취소된 프로그램이에요.`
-            : `신청자가 ${program.applicantCount}명 있어 삭제 대신 취소 처리해야 해요. 프로그램을 취소할까요?`}
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          {isCanceled ? (
-            <Button onClick={closeDialog}>확인</Button>
-          ) : (
-            <>
-              <Button variant="outline" onClick={closeDialog}>
-                닫기
-              </Button>
-              <Button variant="destructive" disabled={isStatusPending} onClick={handleCancel}>
-                프로그램 취소
-              </Button>
-            </>
-          )}
-        </div>
-      </>
-    );
   };
 
   return (
@@ -140,7 +172,7 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
         >
           <MoreHorizontal />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-36">
+        <DropdownMenuContent align="end" className="max-w-60 min-w-36">
           <DropdownMenuGroup>
             <DropdownMenuLabel>상태 변경</DropdownMenuLabel>
             <DropdownMenuRadioGroup
@@ -148,17 +180,24 @@ const ProgramActionsButton = ({ program }: ProgramActionsButtonProps) => {
               onValueChange={(value: ProgramStatusType) => handleStatusChange(value)}
             >
               {PROGRAM_STATUSES.map((status) => (
-                <DropdownMenuRadioItem key={status} value={status} disabled={isStatusPending}>
+                <DropdownMenuRadioItem
+                  key={status}
+                  value={status}
+                  disabled={isStatusPending || !canChangeProgramStatus(program, status)}
+                >
                   {PROGRAM_STATUS_META[status].label}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
+            {statusHint && (
+              <p className="text-muted-foreground px-2 py-1.5 text-xs">{statusHint}</p>
+            )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem render={<Link href={`/programs/${program.id}/edit`} />}>
             프로그램 수정
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onClick={() => openDialog('delete')}>
+          <DropdownMenuItem variant="destructive" onClick={openDeleteDialog}>
             프로그램 삭제
           </DropdownMenuItem>
         </DropdownMenuContent>
