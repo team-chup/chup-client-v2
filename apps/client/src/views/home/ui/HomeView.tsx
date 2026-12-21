@@ -14,6 +14,7 @@ import {
 } from '@chup/ui';
 import {
   BriefcaseBusiness,
+  CalendarX2,
   ChevronRight,
   CircleAlert,
   Inbox,
@@ -23,7 +24,8 @@ import {
   UserRoundCheck,
 } from 'lucide-react';
 
-import { useGetStudentDashboard } from '@/entities/dashboard';
+import { CompanyCategoryBadge } from '@/entities/company';
+import { UpcomingProgramCard, useGetStudentDashboard } from '@/entities/dashboard';
 
 const HomeView = () => {
   const { data: dashboard, isError, isPending } = useGetStudentDashboard();
@@ -134,7 +136,10 @@ const HomeView = () => {
           {dashboard?.recommendedJobs.map((job) => (
             <Card key={job.id} className="justify-between">
               <CardHeader>
-                <CardTitle>{job.companyName}</CardTitle>
+                <div className="flex items-center gap-2">
+                  <CardTitle className="truncate">{job.companyName}</CardTitle>
+                  <CompanyCategoryBadge type={job.companyType} />
+                </div>
                 <CardDescription>추천 채용 공고</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-between gap-3">
@@ -149,6 +154,35 @@ const HomeView = () => {
                 </Button>
               </CardContent>
             </Card>
+          ))}
+        </div>
+      </section>
+      <section>
+        <div className="mb-4">
+          <p className="text-primary text-sm font-semibold">교내 취업 프로그램</p>
+          <h2 className="mt-1 text-2xl font-bold">다가오는 취업 프로그램</h2>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {isPending && (
+            <div className="text-muted-foreground col-span-full flex flex-col items-center gap-2 py-10 text-sm">
+              <Loader2 className="size-5 animate-spin" />
+              취업 프로그램을 불러오는 중이에요.
+            </div>
+          )}
+          {isError && (
+            <div className="text-muted-foreground col-span-full flex flex-col items-center gap-2 py-10 text-sm">
+              <CircleAlert className="size-5" />
+              취업 프로그램을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
+            </div>
+          )}
+          {!isPending && !isError && (dashboard?.upcomingPrograms ?? []).length === 0 && (
+            <div className="text-muted-foreground col-span-full flex flex-col items-center gap-2 py-10 text-sm">
+              <CalendarX2 className="size-5" />
+              다가오는 취업 프로그램이 없어요.
+            </div>
+          )}
+          {dashboard?.upcomingPrograms?.map((program) => (
+            <UpcomingProgramCard key={program.id} data={program} />
           ))}
         </div>
       </section>
