@@ -136,7 +136,7 @@ const HomeView = () => {
           {dashboard?.recommendedJobs.map((job) => (
             <Card key={job.id} className="justify-between">
               <CardHeader>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <CardTitle className="truncate">{job.companyName}</CardTitle>
                   <CompanyCategoryBadge type={job.companyType} />
                 </div>
