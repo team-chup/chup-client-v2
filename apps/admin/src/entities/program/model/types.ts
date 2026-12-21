@@ -5,6 +5,10 @@ export type ProgramCategoryType =
 // 서버 ProgramStatus. 취소(CANCELLED)·종료(ENDED)된 프로그램은 다른 상태로 바꿀 수 없다
 export type ProgramStatusType = 'OPEN' | 'CLOSED' | 'ENDED' | 'CANCELLED';
 
+export type ProgramSelectionType = 'FIRST_COME' | 'REVIEW';
+
+export type ProgramGradeType = 1 | 2 | 3;
+
 // 서버 ProgramResponse 중 목록에서 쓰는 필드
 export interface AdminProgramType {
   id: number;
@@ -20,6 +24,31 @@ export interface AdminProgramType {
   enrolledCount: number;
   capacity: number;
   remainingSeats: number;
+}
+
+export interface ProgramAttachmentType {
+  id: number;
+  fileName: string;
+  // 바이트 단위
+  fileSize: number;
+}
+
+// 서버 ProgramResponse 전체. 상세 조회와 등록·수정 응답이 같은 형태다
+export interface AdminProgramDetailType extends AdminProgramType {
+  createdAt: string | null;
+  // 상세 항목은 모두 선택 입력이라 비어 있으면 null이다
+  description: string | null;
+  speaker: string | null;
+  relatedCompany: string | null;
+  location: string | null;
+  // 신청 시작·마감 일시(ISO 8601 LocalDateTime, KST). 둘 다 있거나 둘 다 null이다
+  applicationStartAt: string | null;
+  applicationEndAt: string | null;
+  // 빈 배열이면 전체 학년이 대상이다
+  targetGrades: ProgramGradeType[];
+  // 등록 후에는 바꿀 수 없다
+  selectionType: ProgramSelectionType;
+  attachments: ProgramAttachmentType[];
 }
 
 export const PROGRAM_CATEGORY_META: Record<ProgramCategoryType, { label: string }> = {
@@ -43,5 +72,19 @@ export const PROGRAM_STATUS_META: Record<
   ENDED: { label: '종료', variant: 'secondary', className: 'text-muted-foreground' },
   CANCELLED: { label: '취소', variant: 'destructive' },
 };
+
+export const PROGRAM_CATEGORIES = Object.keys(PROGRAM_CATEGORY_META) as ProgramCategoryType[];
+
+export const PROGRAM_SELECTION_META: Record<
+  ProgramSelectionType,
+  { label: string; description: string }
+> = {
+  FIRST_COME: { label: '선착순', description: '신청하면 정원까지 바로 확정돼요.' },
+  REVIEW: { label: '검토 후 선발', description: '관리자가 신청자를 검토한 뒤 확정해요.' },
+};
+
+export const PROGRAM_SELECTIONS = Object.keys(PROGRAM_SELECTION_META) as ProgramSelectionType[];
+
+export const PROGRAM_GRADES: ProgramGradeType[] = [1, 2, 3];
 
 export const PROGRAM_STATUSES = Object.keys(PROGRAM_STATUS_META) as ProgramStatusType[];

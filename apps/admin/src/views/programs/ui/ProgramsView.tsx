@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import { Button, Card, CardContent, cn, Input } from '@chup/ui';
-import { CircleAlert, Inbox, Loader2, Search } from 'lucide-react';
+import { CircleAlert, Inbox, Loader2, Plus, Search } from 'lucide-react';
 
 import {
   formatProgramSchedule,
@@ -36,12 +38,17 @@ const ProgramsView = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-primary text-sm font-semibold">취업 프로그램 관리</p>
-        <h1 className="mt-1 text-3xl font-bold">교내 취업 프로그램을 관리하세요</h1>
-        <p className="text-muted-foreground mt-2">
-          프로그램 일정과 모집 상태, 신청 인원을 한눈에 확인할 수 있어요.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-primary text-sm font-semibold">취업 프로그램 관리</p>
+          <h1 className="mt-1 text-3xl font-bold">교내 취업 프로그램을 관리하세요</h1>
+          <p className="text-muted-foreground mt-2">
+            프로그램 일정과 모집 상태, 신청 인원을 한눈에 확인할 수 있어요.
+          </p>
+        </div>
+        <Button nativeButton={false} render={<Link href="/programs/new" />}>
+          <Plus />새 프로그램 등록
+        </Button>
       </div>
       <Card className="p-0">
         <CardContent className="p-0">

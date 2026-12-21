@@ -1,0 +1,29 @@
+// 서버(ProgramAttachments)와 같은 기준: 파일당 20MB, PDF·HWP·HWPX·이미지만 허용
+export const PROGRAM_ATTACHMENT_MAX_SIZE = 20 * 1024 * 1024;
+
+// 첨부파일이 여러 개면 요청이 최대 100MB라 공용 인스턴스의 10초 timeout으로는 부족하다
+export const PROGRAM_UPLOAD_TIMEOUT = 5 * 60 * 1000;
+
+const isAllowedType = ({ name, type }: File) => {
+  const fileName = name.toLowerCase();
+
+  return (
+    fileName.endsWith('.pdf') ||
+    type === 'application/pdf' ||
+    fileName.endsWith('.hwp') ||
+    fileName.endsWith('.hwpx') ||
+    type.startsWith('image/')
+  );
+};
+
+export const validateProgramAttachment = (file: File): string | null => {
+  if (!isAllowedType(file)) {
+    return `${file.name}: PDF, HWP, HWPX, 이미지 파일만 첨부할 수 있습니다.`;
+  }
+  if (file.size === 0) return `${file.name}: 빈 파일은 첨부할 수 없습니다.`;
+  if (file.size > PROGRAM_ATTACHMENT_MAX_SIZE) {
+    return `${file.name}: 파일 크기는 20MB를 초과할 수 없습니다.`;
+  }
+
+  return null;
+};
