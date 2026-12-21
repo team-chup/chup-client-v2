@@ -1,3 +1,11 @@
+import { Suspense } from 'react';
+
 import { ApplicationsView } from '@/views/applications';
 
-export default ApplicationsView;
+const ApplicationsPage = () => (
+  <Suspense>
+    <ApplicationsView />
+  </Suspense>
+);
+
+export default ApplicationsPage;
