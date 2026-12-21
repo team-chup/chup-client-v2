@@ -60,6 +60,10 @@ const JobsView = () => {
     source: source === 'ALL' ? undefined : source,
   });
 
+  // 서버는 기본 정렬에서만 MOU 공고를 위에 고정한다. MOU를 걸러낸 조합에서는 안내하지 않는다
+  const isMouPinned =
+    !isDeadlineAscending && (companyTypes.length === 0 || companyTypes.includes('MOU'));
+
   const handleSourceChange = (nextSource: SourceTabType) => {
     setSource(nextSource);
     trackEvent(GA_EVENT.filterJobs, { source: nextSource });
@@ -75,10 +79,12 @@ const JobsView = () => {
   // 선택 순서와 관계없이 같은 조합이면 같은 쿼리 키가 되도록 정해진 순서로 담는다
   const handleCompanyTypeToggle = (companyType: CompanyCategoryType) => {
     const isSelected = companyTypes.includes(companyType);
+    const nextCompanyTypes = companyCategories.filter((category) =>
+      category === companyType ? !isSelected : companyTypes.includes(category),
+    );
+    // 모든 유형을 고르면 전체와 같으므로 전체로 되돌려 버튼 상태와 쿼리 키를 맞춘다
     handleCompanyTypesChange(
-      companyCategories.filter((category) =>
-        category === companyType ? !isSelected : companyTypes.includes(category),
-      ),
+      nextCompanyTypes.length === companyCategories.length ? [] : nextCompanyTypes,
     );
   };
 
@@ -168,7 +174,7 @@ const JobsView = () => {
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground text-sm">
           총 <strong className="text-foreground">{jobs?.length ?? 0}개</strong>의 공고
-          {!isDeadlineAscending && ' · MOU 기업 공고를 먼저 보여드려요'}
+          {isMouPinned && ' · MOU 기업 공고를 먼저 보여드려요'}
         </p>
         <Button
           variant={isDeadlineAscending ? 'secondary' : 'ghost'}
