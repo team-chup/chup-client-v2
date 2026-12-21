@@ -5,8 +5,18 @@ import { useState } from 'react';
 import { Badge, Button, Separator } from '@chup/ui';
 import { CircleAlert, Download, FileText, Loader2, X } from 'lucide-react';
 
-import { employmentTypeMeta, jobUrl, useGetJob } from '@/entities/job';
+import { CompanyCategoryBadge } from '@/entities/company';
+import {
+  employmentTypeMeta,
+  externalPlatformMeta,
+  jobPostingSourceMeta,
+  jobUrl,
+  useGetJob,
+} from '@/entities/job';
 import { ApplyButton } from '@/features/job-apply';
+
+import CompanyInfoSection from './CompanyInfoSection';
+import ExternalJobActions from './ExternalJobActions';
 
 interface JobDetailProps {
   jobId: number;
@@ -18,6 +28,7 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
   const { data: job, isError, isPending } = useGetJob(jobId);
   const positionId = selectedPositionId ?? job?.positions[0]?.id;
   const position = job?.positions.find((jobPosition) => jobPosition.id === positionId);
+  const isExternal = job?.source === 'EXTERNAL';
 
   return (
     <div className="bg-foreground/20 fixed inset-0 z-50 flex justify-end" onMouseDown={onClose}>
@@ -26,7 +37,14 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <Badge className="bg-primary/10 text-primary hover:bg-primary/10">채용 공고</Badge>
+          {job ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <CompanyCategoryBadge type={job.companyType} />
+              <Badge variant="outline">{jobPostingSourceMeta[job.source].label}</Badge>
+            </div>
+          ) : (
+            <Badge className="bg-primary/10 text-primary hover:bg-primary/10">채용 공고</Badge>
+          )}
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="상세 닫기">
             <X />
           </Button>
@@ -61,26 +79,48 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
                   {job.recruitStart} ~ {job.recruitEnd}
                 </p>
               </div>
+              {isExternal && (
+                <>
+                  <div>
+                    <p className="text-muted-foreground text-sm">출처</p>
+                    <p className="mt-1 font-semibold">
+                      {job.sourcePlatform ? externalPlatformMeta[job.sourcePlatform].label : '-'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground text-sm">수집일</p>
+                    <p className="mt-1 font-semibold">{job.collectedAt ?? '-'}</p>
+                  </div>
+                </>
+              )}
             </div>
             <section className="mt-8">
-              <h3 className="font-bold">회사 소개</h3>
+              <h3 className="font-bold">공고 내용</h3>
               <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
                 {job.description}
               </p>
             </section>
+            {job.company && <CompanyInfoSection company={job.company} />}
             <section className="mt-8">
               <h3 className="font-bold">모집 포지션</h3>
               <div className="mt-3 flex flex-wrap gap-2">
-                {job.positions.map((jobPosition) => (
-                  <Button
-                    key={jobPosition.id}
-                    size="sm"
-                    variant={positionId === jobPosition.id ? 'default' : 'outline'}
-                    onClick={() => setSelectedPositionId(jobPosition.id)}
-                  >
-                    {jobPosition.name}
-                  </Button>
-                ))}
+                {/* 외부 공고는 포지션을 골라 지원하지 않으므로 목록만 보여준다 */}
+                {job.positions.map((jobPosition) =>
+                  isExternal ? (
+                    <Badge key={jobPosition.id} variant="secondary">
+                      {jobPosition.name}
+                    </Badge>
+                  ) : (
+                    <Button
+                      key={jobPosition.id}
+                      size="sm"
+                      variant={positionId === jobPosition.id ? 'default' : 'outline'}
+                      onClick={() => setSelectedPositionId(jobPosition.id)}
+                    >
+                      {jobPosition.name}
+                    </Button>
+                  ),
+                )}
               </div>
             </section>
             {job.attachments.length > 0 && (
@@ -105,7 +145,11 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
                 </div>
               </section>
             )}
-            {position && <ApplyButton jobId={job.id} position={position} onComplete={onClose} />}
+            {isExternal ? (
+              <ExternalJobActions job={job} />
+            ) : (
+              position && <ApplyButton jobId={job.id} position={position} onComplete={onClose} />
+            )}
           </>
         )}
       </div>
