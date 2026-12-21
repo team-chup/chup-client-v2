@@ -35,7 +35,11 @@ import AttachmentItem from '@/shared/ui/AttachmentItem';
 
 import { getProgramFormValues } from '../model/getProgramFormValues';
 import { getProgramSaveErrorMessage } from '../model/getProgramSaveErrorMessage';
-import { validateProgramAttachment } from '../model/programAttachment';
+import {
+  addProgramAttachments,
+  getProgramAttachmentKey,
+  validateProgramAttachment,
+} from '../model/programAttachment';
 import {
   createProgramRegistrationSchema,
   PROGRAM_ATTACHMENT_MAX_COUNT,
@@ -79,6 +83,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
   } = useForm<ProgramRegistrationReqType>({
     resolver: zodResolver(
       createProgramRegistrationSchema({
+        isEditMode: !!program,
         enrolledCount: program?.enrolledCount,
         requiresApplicationPeriod: !!program?.applicationStartAt,
       }),
@@ -122,9 +127,19 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
     const fileErrorMessage = files.map(validateProgramAttachment).find(Boolean);
     const validFiles = files.filter((file) => !validateProgramAttachment(file));
 
+    const { attachments: nextAttachments, excludedCount } = addProgramAttachments(
+      attachments,
+      validFiles,
+      availableCount,
+    );
+    const excludedMessage =
+      excludedCount > 0 &&
+      `첨부파일은 최대 ${PROGRAM_ATTACHMENT_MAX_COUNT}개까지 등록할 수 있어 ${excludedCount}개 파일은 제외되었습니다.`;
+    const errorMessage = [fileErrorMessage, excludedMessage].filter(Boolean).join(' ');
+
     // 선택분은 남은 개수만큼 잘라 넣어 개수 검증이 필요 없고, 검증하면 아래 오류가 지워진다
-    setValue('attachments', [...attachments, ...validFiles].slice(0, availableCount));
-    if (fileErrorMessage) setError('attachments', { message: fileErrorMessage });
+    setValue('attachments', nextAttachments);
+    if (errorMessage) setError('attachments', { message: errorMessage });
     else clearErrors('attachments');
     event.target.value = '';
   };
@@ -178,7 +193,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="type"
             render={({ field }) => (
-              <FormField label="유형" htmlFor="program-type" error={errors.type?.message}>
+              <FormField
+                label={program ? '유형 (선택)' : '유형'}
+                htmlFor="program-type"
+                error={errors.type?.message}
+              >
                 <Select value={field.value || null} onValueChange={field.onChange}>
                   <SelectTrigger id="program-type" className="w-full" aria-invalid={!!errors.type}>
                     <SelectValue placeholder="유형 선택">
@@ -200,7 +219,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="location"
             render={({ field }) => (
-              <FormField label="장소" htmlFor="program-location" error={errors.location?.message}>
+              <FormField
+                label={program ? '장소 (선택)' : '장소'}
+                htmlFor="program-location"
+                error={errors.location?.message}
+              >
                 <Input
                   {...field}
                   id="program-location"
@@ -214,7 +237,11 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
             control={control}
             name="description"
             render={({ field }) => (
-              <FormField label="소개" htmlFor="program-description" className="sm:col-span-2">
+              <FormField
+                label={program ? '소개 (선택)' : '소개'}
+                htmlFor="program-description"
+                className="sm:col-span-2"
+              >
                 <textarea
                   {...field}
                   id="program-description"
@@ -433,7 +460,7 @@ const ProgramRegistrationForm = ({ program, onClose }: ProgramRegistrationFormPr
                 ))}
                 {attachments.map((attachment) => (
                   <AttachmentItem
-                    key={`${attachment.name}-${attachment.lastModified}`}
+                    key={getProgramAttachmentKey(attachment)}
                     fileName={attachment.name}
                     label="새 파일"
                     onRemove={() =>

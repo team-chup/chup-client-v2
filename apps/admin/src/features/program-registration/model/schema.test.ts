@@ -43,6 +43,18 @@ test('필수 항목이 비어 있으면 항목별 오류를 낸다', () => {
   assert.deepEqual(paths.sort(), ['location', 'title', 'type']);
 });
 
+test('수정에서는 서버의 선택 항목인 유형·소개·장소를 비워둘 수 있다', () => {
+  const emptyDetails = { ...validBody, type: '', description: '', location: '' };
+
+  assert.deepEqual(getIssues(emptyDetails, { isEditMode: true }), []);
+  assert.deepEqual(
+    getIssues({ ...emptyDetails, title: '' }, { isEditMode: true }).map(
+      ({ path }: { path: string }) => path,
+    ),
+    ['title'],
+  );
+});
+
 test('대상 학년은 비워두면 전체 학년으로 통과한다', () => {
   assert.deepEqual(getIssues({ ...validBody, targetGrades: [] }), []);
 });
@@ -110,6 +122,12 @@ test('신청 마감은 신청 시작보다 늦고 진행 일시보다 늦을 수
     { path: 'applicationEndAt', message: '신청 마감 일시는 진행 일시보다 늦을 수 없습니다.' },
   ]);
   assert.deepEqual(getIssues({ ...validBody, applicationEndAt: '2026-12-21T14:00' }), []);
+});
+
+test('진행 일시를 비우면 신청 기간이 아닌 진행 일시 오류만 낸다', () => {
+  assert.deepEqual(getIssues({ ...validBody, startAt: '' }), [
+    { path: 'startAt', message: '진행 일시를 선택해주세요.' },
+  ]);
 });
 
 test('첨부파일은 5개까지 등록할 수 있다', () => {

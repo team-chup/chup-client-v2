@@ -9,7 +9,9 @@ export const PROGRAM_LOCATION_MAX_LENGTH = 200;
 export const PROGRAM_CAPACITY_MAX = 1000;
 export const PROGRAM_ATTACHMENT_MAX_COUNT = 5;
 
-interface ProgramRegistrationSchemaOptions {
+interface ProgramRegistrationSchemaOptionsType {
+  // 유형·소개·장소는 서버에서 선택 입력이라, 비어 있는 기존 프로그램도 저장할 수 있게 수정에서는 필수로 받지 않는다
+  isEditMode?: boolean;
   // 수정 시 이미 확정된 인원. 정원을 이보다 줄일 수 없다
   enrolledCount?: number;
   // 서버는 비운 신청 기간을 기존 값 유지로 받아, 이미 등록된 신청 기간은 비울 수 없다
@@ -18,9 +20,10 @@ interface ProgramRegistrationSchemaOptions {
 
 // datetime-local 값(YYYY-MM-DDTHH:mm)은 형식이 같아 문자열 비교로 순서를 판단할 수 있다
 export const createProgramRegistrationSchema = ({
+  isEditMode = false,
   enrolledCount = 0,
   requiresApplicationPeriod = false,
-}: ProgramRegistrationSchemaOptions = {}) =>
+}: ProgramRegistrationSchemaOptionsType = {}) =>
   z
     .object({
       title: z
@@ -32,12 +35,12 @@ export const createProgramRegistrationSchema = ({
       type: z
         .string()
         .trim()
-        .min(1, '유형을 선택해주세요.')
+        .min(isEditMode ? 0 : 1, '유형을 선택해주세요.')
         .max(PROGRAM_TYPE_MAX_LENGTH, `유형은 ${PROGRAM_TYPE_MAX_LENGTH}자 이하여야 합니다.`),
       description: z
         .string()
         .trim()
-        .min(1, '소개를 입력해주세요.')
+        .min(isEditMode ? 0 : 1, '소개를 입력해주세요.')
         .max(
           PROGRAM_DESCRIPTION_MAX_LENGTH,
           `소개는 ${PROGRAM_DESCRIPTION_MAX_LENGTH.toLocaleString()}자 이하로 입력해주세요.`,
@@ -56,7 +59,7 @@ export const createProgramRegistrationSchema = ({
       location: z
         .string()
         .trim()
-        .min(1, '장소를 입력해주세요.')
+        .min(isEditMode ? 0 : 1, '장소를 입력해주세요.')
         .max(
           PROGRAM_LOCATION_MAX_LENGTH,
           `장소는 ${PROGRAM_LOCATION_MAX_LENGTH}자 이하로 입력해주세요.`,
@@ -104,7 +107,7 @@ export const createProgramRegistrationSchema = ({
       }
       if (applicationStartAt >= applicationEndAt) {
         addIssue('applicationEndAt', '신청 마감 일시는 신청 시작 일시보다 늦어야 합니다.');
-      } else if (applicationEndAt > startAt) {
+      } else if (startAt && applicationEndAt > startAt) {
         addIssue('applicationEndAt', '신청 마감 일시는 진행 일시보다 늦을 수 없습니다.');
       }
     });

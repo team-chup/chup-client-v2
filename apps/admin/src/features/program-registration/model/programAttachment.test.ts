@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const modulePath = './programAttachment.ts';
-const { PROGRAM_ATTACHMENT_MAX_SIZE, validateProgramAttachment } = await import(modulePath);
+const { addProgramAttachments, PROGRAM_ATTACHMENT_MAX_SIZE, validateProgramAttachment } =
+  await import(modulePath);
 
 const createFile = (name: string, type: string, size = 1) =>
   new File([new Uint8Array(size)], name, { type });
@@ -38,4 +39,34 @@ test('빈 파일과 20MB를 넘는 파일은 거절한다', () => {
     ),
     null,
   );
+});
+
+test('남은 개수를 넘는 파일은 빼고 빠진 개수를 알려준다', () => {
+  const files = ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => createFile(name, 'application/pdf'));
+
+  assert.deepEqual(addProgramAttachments([], files, 2), {
+    attachments: files.slice(0, 2),
+    excludedCount: 1,
+  });
+  assert.deepEqual(addProgramAttachments(files.slice(0, 1), files.slice(1), 3), {
+    attachments: files,
+    excludedCount: 0,
+  });
+});
+
+test('이미 고른 파일을 다시 고르면 한 번만 담고 제외 개수에 넣지 않는다', () => {
+  const createSameFile = () =>
+    new File(['a'], '안내.pdf', { type: 'application/pdf', lastModified: 1 });
+  const otherFile = new File(['ab'], '안내.pdf', { type: 'application/pdf', lastModified: 1 });
+  const { attachments, excludedCount } = addProgramAttachments(
+    [createSameFile()],
+    [createSameFile(), otherFile],
+    2,
+  );
+
+  assert.deepEqual(
+    attachments.map(({ size }: File) => size),
+    [1, 2],
+  );
+  assert.equal(excludedCount, 0);
 });
