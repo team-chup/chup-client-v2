@@ -1,7 +1,13 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@chup/ui';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ExternalLink } from 'lucide-react';
 
-import { employmentTypeMeta, type JobPostingSummaryType } from '../model/types';
+import { CompanyCategoryBadge } from '@/entities/company/@x/job';
+
+import {
+  employmentTypeMeta,
+  externalPlatformMeta,
+  type JobPostingSummaryType,
+} from '../model/types';
 
 interface JobCardProps {
   job: JobPostingSummaryType;
@@ -9,6 +15,12 @@ interface JobCardProps {
 }
 
 const JobCard = ({ job, onOpen }: JobCardProps) => {
+  // 외부 공고만 출처 플랫폼을 보여준다. 계약에 없는 플랫폼이 와도 기타로 보여준다
+  const platformLabel =
+    job.source === 'EXTERNAL' && job.sourcePlatform
+      ? (externalPlatformMeta[job.sourcePlatform] ?? externalPlatformMeta.ETC).label
+      : null;
+
   return (
     <button
       type="button"
@@ -17,7 +29,16 @@ const JobCard = ({ job, onOpen }: JobCardProps) => {
     >
       <Card className="border-border/80 group-hover:border-primary/30 group-focus-visible:border-primary group-focus-visible:ring-primary/30 h-full justify-between transition-all group-hover:-translate-y-0.5 group-hover:shadow-md">
         <CardHeader className="pb-3">
-          <Badge>모집중</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>모집중</Badge>
+            <CompanyCategoryBadge type={job.companyType} />
+            {platformLabel && (
+              <Badge variant="outline">
+                <ExternalLink />
+                {platformLabel}
+              </Badge>
+            )}
+          </div>
           <div className="pt-3">
             <CardTitle className="text-lg">{job.companyName}</CardTitle>
             {job.positions.length > 0 && (

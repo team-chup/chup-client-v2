@@ -10,6 +10,9 @@ export const jobUrl = {
     if (params.position) searchParams.set('position', params.position);
     if (params.employmentType) searchParams.set('employmentType', params.employmentType);
     if (params.sort) searchParams.set('sort', params.sort);
+    // 서버가 List로 받으므로 유형마다 같은 키를 반복해 보낸다
+    params.companyTypes?.forEach((companyType) => searchParams.append('companyTypes', companyType));
+    if (params.source) searchParams.set('source', params.source);
 
     const queryString = searchParams.toString();
 

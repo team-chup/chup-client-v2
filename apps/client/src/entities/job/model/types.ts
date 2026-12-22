@@ -17,6 +17,9 @@ export interface GetJobsParamsType {
   position?: string;
   employmentType?: EmploymentType;
   sort?: JobSortType;
+  // 비어 있으면 기업 유형으로 거르지 않는다
+  companyTypes?: CompanyCategoryType[];
+  source?: JobPostingSourceType;
 }
 
 export interface JobPostingSummaryType {
