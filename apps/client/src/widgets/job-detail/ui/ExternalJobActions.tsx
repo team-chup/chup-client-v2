@@ -13,10 +13,10 @@ interface ExternalJobActionsProps {
 
 // 외부 공고는 교내에서 지원할 수 없어 원문으로 보내고, 서류 합격 뒤 지원 현황에 직접 등록하게 한다
 const ExternalJobActions = ({ job }: ExternalJobActionsProps) => {
-  // '기타'는 실제 지원 경로 이름이 아니므로 안내·자동 입력에 쓰지 않는다
+  // '기타'나 계약에 없는 값은 실제 지원 경로 이름을 알 수 없으므로 안내·자동 입력에 쓰지 않는다
   const platformLabel =
     job.sourcePlatform && job.sourcePlatform !== 'ETC'
-      ? externalPlatformMeta[job.sourcePlatform].label
+      ? (externalPlatformMeta[job.sourcePlatform]?.label ?? '')
       : '';
   const registrationHref = getExternalApplicationRegistrationHref({
     companyName: job.companyName,

@@ -29,6 +29,8 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
   const positionId = selectedPositionId ?? job?.positions[0]?.id;
   const position = job?.positions.find((jobPosition) => jobPosition.id === positionId);
   const isExternal = job?.source === 'EXTERNAL';
+  // 서버가 아직 내려주지 않거나 계약에 없는 값이면 undefined라 배지를 숨긴다
+  const sourceMeta = job && jobPostingSourceMeta[job.source];
 
   return (
     <div className="bg-foreground/20 fixed inset-0 z-50 flex justify-end" onMouseDown={onClose}>
@@ -40,7 +42,7 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
           {job ? (
             <div className="flex flex-wrap items-center gap-2">
               <CompanyCategoryBadge type={job.companyType} />
-              <Badge variant="outline">{jobPostingSourceMeta[job.source].label}</Badge>
+              {sourceMeta && <Badge variant="outline">{sourceMeta.label}</Badge>}
             </div>
           ) : (
             <Badge className="bg-primary/10 text-primary hover:bg-primary/10">채용 공고</Badge>
@@ -84,7 +86,8 @@ const JobDetail = ({ jobId, onClose }: JobDetailProps) => {
                   <div>
                     <p className="text-muted-foreground text-sm">출처</p>
                     <p className="mt-1 font-semibold">
-                      {job.sourcePlatform ? externalPlatformMeta[job.sourcePlatform].label : '-'}
+                      {(job.sourcePlatform && externalPlatformMeta[job.sourcePlatform]?.label) ??
+                        '-'}
                     </p>
                   </div>
                   <div>
