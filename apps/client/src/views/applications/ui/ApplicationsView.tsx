@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { useRouter, useSearchParams } from 'next/navigation';
+
 import {
   Badge,
   Button,
@@ -15,18 +17,31 @@ import {
 import { CircleAlert, Clock3, Inbox, Loader2, Plus, Send, UserRoundCheck } from 'lucide-react';
 
 import { StatusBadge, useGetApplications } from '@/entities/application';
-import { ExternalApplicationRegistrationForm } from '@/features/external-application-registration';
+import {
+  ExternalApplicationRegistrationForm,
+  parseExternalApplicationPrefill,
+} from '@/features/external-application-registration';
 
 import { formatInterviewAt } from '../lib/formatInterviewAt';
 
 const ApplicationsView = () => {
-  const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  // 외부 공고 상세의 '외부 지원 내역 등록'으로 들어오면 폼을 연 채 회사명·플랫폼을 채워 둔다
+  const prefill = parseExternalApplicationPrefill(searchParams) ?? undefined;
+  const [isFormOpen, setIsFormOpen] = useState<boolean>(prefill !== undefined);
   const { data: applications, isPending, isError } = useGetApplications();
 
   const reviewingCount =
     applications?.filter((application) => application.status === 'APPLIED').length ?? 0;
   const passedCount =
     applications?.filter((application) => application.status === 'PASSED').length ?? 0;
+
+  // 새로고침해도 폼이 다시 열리지 않도록 자동 입력 파라미터를 함께 지운다
+  const handleFormClose = () => {
+    setIsFormOpen(false);
+    if (prefill) router.replace('/applications', { scroll: false });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,7 +58,9 @@ const ApplicationsView = () => {
           외부 지원 내역 등록
         </Button>
       </div>
-      {isFormOpen && <ExternalApplicationRegistrationForm onClose={() => setIsFormOpen(false)} />}
+      {isFormOpen && (
+        <ExternalApplicationRegistrationForm prefill={prefill} onClose={handleFormClose} />
+      )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <StatCard
           label="전체 지원"

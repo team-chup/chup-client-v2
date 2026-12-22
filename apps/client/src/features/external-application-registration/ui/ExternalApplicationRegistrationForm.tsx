@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 
+import type { ExternalApplicationPrefillType } from '../model/externalApplicationPrefill';
 import {
   type ExternalApplicationRegistrationReqType,
   ExternalApplicationRegistrationSchema,
@@ -12,10 +13,13 @@ import {
 import { usePostExternalApplication } from '../model/usePostExternalApplication';
 
 interface ExternalApplicationRegistrationFormProps {
+  // 외부 공고 상세에서 넘어오면 회사명·플랫폼을 미리 채운다
+  prefill?: ExternalApplicationPrefillType;
   onClose: () => void;
 }
 
 const ExternalApplicationRegistrationForm = ({
+  prefill,
   onClose,
 }: ExternalApplicationRegistrationFormProps) => {
   const { mutate: postExternalApplication, isPending } = usePostExternalApplication();
@@ -27,8 +31,8 @@ const ExternalApplicationRegistrationForm = ({
   } = useForm<ExternalApplicationRegistrationReqType>({
     resolver: zodResolver(ExternalApplicationRegistrationSchema),
     defaultValues: {
-      companyName: '',
-      sourcePlatform: '',
+      companyName: prefill?.companyName ?? '',
+      sourcePlatform: prefill?.sourcePlatform ?? '',
       interviewAt: '',
     },
   });

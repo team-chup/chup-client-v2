@@ -9,6 +9,7 @@ export const GA_EVENT = {
   filterJobs: 'filter_jobs',
   sortJobs: 'sort_jobs',
   applyJob: 'apply_job',
+  openExternalJob: 'open_external_job',
   uploadResume: 'upload_resume',
 } as const;
 
