@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 
-import { Badge, Card, CardContent, cn, Input } from '@chup/ui';
-import { CircleAlert, ExternalLink, Inbox, Loader2, Search } from 'lucide-react';
+import Link from 'next/link';
+
+import { Badge, Button, Card, CardContent, cn, Input } from '@chup/ui';
+import { CircleAlert, ExternalLink, Inbox, Loader2, Search, Settings } from 'lucide-react';
 
 import {
   EXTERNAL_PLATFORM_META,
@@ -65,7 +67,17 @@ const ExternalJobsView = () => {
             마감일이 지나거나 원문이 내려간 공고는 자동으로 마감돼요.
           </p>
         </div>
-        <ExternalJobCollectButton />
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/external-jobs/settings" />}
+          >
+            <Settings />
+            수집 설정
+          </Button>
+          <ExternalJobCollectButton />
+        </div>
       </div>
       {unmatchedCount > 0 && (
         <p className="text-muted-foreground flex items-center gap-2 text-sm">
