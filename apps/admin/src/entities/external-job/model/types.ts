@@ -40,6 +40,30 @@ export interface ExternalJobCollectionResultType {
   failedCount: number;
 }
 
+// 수집 이력 한 건. 자동·수동 수집 모두 남는다
+export interface ExternalJobCollectionType extends ExternalJobCollectionResultType {
+  id: number;
+  // 수집 실행 일시(ISO 8601)
+  collectedAt: string;
+}
+
+export type ExternalJobCareerType = 'NEWCOMER' | 'INTERN';
+
+export type ExternalJobCollectionCycleType =
+  'EVERY_6_HOURS' | 'EVERY_12_HOURS' | 'DAILY' | 'WEEKLY';
+
+// 백엔드 API가 아직 없어 가정한 수집 설정 형태다. 수집 조건은 모든 플랫폼에 같이 적용한다
+export interface ExternalJobCollectionSettingsType {
+  // 수집을 켠 플랫폼. 비어 있으면 자동 수집을 하지 않는다
+  enabledPlatforms: ExternalPlatformType[];
+  keywords: string[];
+  // 직무
+  positions: string[];
+  regions: string[];
+  careerTypes: ExternalJobCareerType[];
+  cycle: ExternalJobCollectionCycleType;
+}
+
 export const EXTERNAL_PLATFORM_META: Record<ExternalPlatformType, { label: string }> = {
   JOBKOREA: { label: '잡코리아' },
   WANTED: { label: '원티드' },
@@ -55,3 +79,26 @@ export const EXTERNAL_JOB_CLOSED_REASON_META: Record<
   DEADLINE_PASSED: { label: '마감일 지남' },
   SOURCE_REMOVED: { label: '원문 삭제' },
 };
+
+export const EXTERNAL_JOB_CAREER_META: Record<ExternalJobCareerType, { label: string }> = {
+  NEWCOMER: { label: '신입' },
+  INTERN: { label: '인턴' },
+};
+
+export const EXTERNAL_JOB_CAREERS = Object.keys(
+  EXTERNAL_JOB_CAREER_META,
+) as ExternalJobCareerType[];
+
+export const EXTERNAL_JOB_COLLECTION_CYCLE_META: Record<
+  ExternalJobCollectionCycleType,
+  { label: string }
+> = {
+  EVERY_6_HOURS: { label: '6시간마다' },
+  EVERY_12_HOURS: { label: '12시간마다' },
+  DAILY: { label: '매일' },
+  WEEKLY: { label: '매주' },
+};
+
+export const EXTERNAL_JOB_COLLECTION_CYCLES = Object.keys(
+  EXTERNAL_JOB_COLLECTION_CYCLE_META,
+) as ExternalJobCollectionCycleType[];
