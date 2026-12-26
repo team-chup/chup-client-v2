@@ -34,6 +34,7 @@ export interface AdminExternalJobType {
   isVisible: boolean;
 }
 
+// 수집 한 번의 결과. 수집은 비동기로 실행돼 수집 이력으로 확인한다
 export interface ExternalJobCollectionResultType {
   newCount: number;
   updatedCount: number;

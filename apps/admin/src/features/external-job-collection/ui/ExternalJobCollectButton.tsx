@@ -11,7 +11,7 @@ const ExternalJobCollectButton = () => {
   return (
     <Button disabled={isPending} onClick={() => collect()}>
       {isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />}
-      {isPending ? '수집 중' : '지금 수집'}
+      {isPending ? '수집 요청 중' : '지금 수집'}
     </Button>
   );
 };
