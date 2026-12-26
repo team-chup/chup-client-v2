@@ -19,7 +19,7 @@ export const usePostExternalJobCollection = () => {
     onSuccess: () => {
       // 시작 직후 이미 반영된 공고·이력이 있을 수 있어 목록을 갱신한다
       queryClient.invalidateQueries({ queryKey: adminExternalJobQueryKeys.all() });
-      toast.success('수집을 시작했어요. 끝나면 목록에 반영돼요.');
+      toast.success('수집을 시작했어요. 결과는 수집 설정의 수집 이력에서 확인할 수 있어요.');
     },
     // 이미 수집 중이면 서버가 거절하므로(예: 409) 서버가 준 사유가 있으면 그대로 보여준다
     onError: (error) =>
