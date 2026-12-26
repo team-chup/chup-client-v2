@@ -50,6 +50,8 @@ const CompanyRegistrationForm = ({
 }: CompanyRegistrationFormProps) => {
   const [isExistingLogoRemoved, setIsExistingLogoRemoved] = useState<boolean>(false);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  // 불러오지 못한 로고 주소. 인증 쿠키가 실리지 않는 환경(예: Vercel 프리뷰)에서는 로고 조회가 401로 실패한다
+  const [brokenLogoSrc, setBrokenLogoSrc] = useState<string | null>(null);
   const { data: companies = [] } = useGetAdminCompanies();
   const { mutate: postCompany, isPending: isPostPending } = usePostCompany();
   const { mutate: patchCompany, isPending: isPatchPending } = usePatchCompany();
@@ -72,6 +74,7 @@ const CompanyRegistrationForm = ({
   const isPending = isPostPending || isPatchPending;
   const existingLogoUrl = !isExistingLogoRemoved ? company?.logoUrl : null;
   const logoSrc = logoPreviewUrl ?? (existingLogoUrl ? getCompanyLogoSrc(existingLogoUrl) : null);
+  const isLogoBroken = !!logoSrc && logoSrc === brokenLogoSrc;
   const willClearMouPeriod = !!company?.mouStart && type !== 'MOU';
 
   const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -310,10 +313,15 @@ const CompanyRegistrationForm = ({
               className="flex items-center gap-4"
             >
               <div className="bg-secondary flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
-                {logoSrc ? (
+                {logoSrc && !isLogoBroken ? (
                   // 로고는 API 서버가 인증 쿠키를 확인해 내려주는 이미지라 next/image 최적화를 거치지 않는다
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logoSrc} alt="기업 로고" className="size-full object-contain" />
+                  <img
+                    src={logoSrc}
+                    alt="기업 로고"
+                    className="size-full object-contain"
+                    onError={() => setBrokenLogoSrc(logoSrc)}
+                  />
                 ) : (
                   <Building2 className="text-muted-foreground size-6" />
                 )}
