@@ -42,11 +42,18 @@ const ExternalJobCollectionSettingsForm = ({
     handleSubmit,
     reset,
     setError,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<ExternalJobCollectionSettingsReqType>({
     resolver: zodResolver(ExternalJobCollectionSettingsSchema),
     defaultValues: settings,
   });
+
+  // 키워드·직무 필수 오류는 keywords에 붙는데, RHF는 바뀐 필드의 오류만 다시 계산하므로
+  // 직무나 켠 플랫폼이 바뀌면 키워드 오류도 함께 다시 확인한다
+  const revalidateKeywords = () => {
+    if (errors.keywords) trigger('keywords');
+  };
 
   const handleSubmitForm = (body: ExternalJobCollectionSettingsReqType) =>
     putSettings(body, {
@@ -79,9 +86,10 @@ const ExternalJobCollectionSettingsForm = ({
                       {EXTERNAL_PLATFORM_META[platform].label}
                       <Checkbox
                         checked={field.value.includes(platform)}
-                        onCheckedChange={() =>
-                          field.onChange(toggleItem(field.value, platform, EXTERNAL_PLATFORMS))
-                        }
+                        onCheckedChange={() => {
+                          field.onChange(toggleItem(field.value, platform, EXTERNAL_PLATFORMS));
+                          revalidateKeywords();
+                        }}
                       />
                     </label>
                   ))}
@@ -123,7 +131,10 @@ const ExternalJobCollectionSettingsForm = ({
                 <TagInput
                   id="collection-positions"
                   value={field.value}
-                  onChange={field.onChange}
+                  onChange={(tags) => {
+                    field.onChange(tags);
+                    revalidateKeywords();
+                  }}
                   placeholder="예: 웹 개발, 임베디드"
                   error={errors.positions?.message}
                 />
