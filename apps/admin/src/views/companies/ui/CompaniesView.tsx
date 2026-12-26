@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 
+import Link from 'next/link';
+
 import { Button, Card, CardContent, cn, Input } from '@chup/ui';
-import { CalendarClock, CircleAlert, Inbox, Loader2, Search } from 'lucide-react';
+import { CalendarClock, CircleAlert, Inbox, Loader2, Pencil, Plus, Search } from 'lucide-react';
 
 import {
   COMPANY_CATEGORIES,
@@ -41,12 +43,17 @@ const CompaniesView = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-primary text-sm font-semibold">기업 관리</p>
-        <h1 className="mt-1 text-3xl font-bold">채용 기업과 MOU 협약을 관리하세요</h1>
-        <p className="text-muted-foreground mt-2">
-          등록된 기업의 유형과 공고 수, MOU 만료일을 한눈에 확인할 수 있어요.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-primary text-sm font-semibold">기업 관리</p>
+          <h1 className="mt-1 text-3xl font-bold">채용 기업과 MOU 협약을 관리하세요</h1>
+          <p className="text-muted-foreground mt-2">
+            등록된 기업의 유형과 공고 수, MOU 만료일을 한눈에 확인할 수 있어요.
+          </p>
+        </div>
+        <Button nativeButton={false} render={<Link href="/companies/new" />}>
+          <Plus />새 기업 등록
+        </Button>
       </div>
       {expiringCompanies.length > 0 && (
         <Card className="border-destructive/30 bg-destructive/5 py-4">
@@ -183,8 +190,19 @@ const CompaniesView = () => {
                           <span className="text-muted-foreground">-</span>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-right">
-                        <CompanyDeleteButton company={company} />
+                      <td className="px-5 py-4">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`${company.name} 수정`}
+                            nativeButton={false}
+                            render={<Link href={`/companies/${company.id}/edit`} />}
+                          >
+                            <Pencil />
+                          </Button>
+                          <CompanyDeleteButton company={company} />
+                        </div>
                       </td>
                     </tr>
                   );
