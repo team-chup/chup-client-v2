@@ -12,6 +12,7 @@ import {
   ExternalPlatformBadge,
   type ExternalPlatformType,
   formatExternalJobDate,
+  isHttpUrl,
   useGetAdminExternalJobs,
 } from '@/entities/external-job';
 import { ExternalJobCollectButton } from '@/features/external-job-collection';
@@ -177,15 +178,19 @@ const ExternalJobsView = () => {
                       )}
                     </td>
                     <td className="max-w-80 px-5 py-4">
-                      <a
-                        href={job.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium hover:underline"
-                      >
-                        <span className="line-clamp-2">{job.title}</span>
-                        <ExternalLink className="size-3.5 shrink-0" />
-                      </a>
+                      {isHttpUrl(job.externalUrl) ? (
+                        <a
+                          href={job.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium hover:underline"
+                        >
+                          <span className="line-clamp-2">{job.title}</span>
+                          <ExternalLink className="size-3.5 shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="line-clamp-2 font-medium">{job.title}</span>
+                      )}
                     </td>
                     <td className="px-5 py-4 tabular-nums">
                       {job.recruitEnd ? formatExternalJobDate(job.recruitEnd) : '상시'}
