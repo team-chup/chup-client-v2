@@ -6,4 +6,7 @@ export const adminExternalJobUrl = {
   patchExternalJobCompany: (externalJobId: number) =>
     `/api/admin/external-jobs/${externalJobId}/company`,
   postExternalJobCollection: () => '/api/admin/external-jobs/collections',
+  getExternalJobCollections: () => '/api/admin/external-jobs/collections',
+  getExternalJobCollectionSettings: () => '/api/admin/external-jobs/collection-settings',
+  putExternalJobCollectionSettings: () => '/api/admin/external-jobs/collection-settings',
 } as const;

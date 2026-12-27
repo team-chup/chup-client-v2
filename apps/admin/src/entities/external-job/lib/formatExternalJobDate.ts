@@ -7,3 +7,15 @@ export const formatExternalJobDate = (value: string) => {
 
   return match ? match.slice(1).join('.') : value;
 };
+
+const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/;
+
+// 일시(ISO 8601)를 `YYYY.MM.DD HH:mm`으로 보여준다. 형식이 다르면 날짜만 보여준다
+export const formatExternalJobDateTime = (value: string) => {
+  const match = DATE_TIME_PATTERN.exec(value);
+
+  if (!match) return formatExternalJobDate(value);
+  const [year, month, day, hour, minute] = match.slice(1);
+
+  return `${year}.${month}.${day} ${hour}:${minute}`;
+};
