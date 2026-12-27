@@ -32,6 +32,7 @@ import {
 } from '@/entities/program';
 import { getServerValidationError } from '@/shared/lib/getServerValidationError';
 import AttachmentItem from '@/shared/ui/AttachmentItem';
+import FormField from '@/shared/ui/FormField';
 
 import { getProgramFormValues } from '../model/getProgramFormValues';
 import { getProgramSaveErrorMessage } from '../model/getProgramSaveErrorMessage';
@@ -49,7 +50,6 @@ import {
 } from '../model/schema';
 import { usePatchProgram } from '../model/usePatchProgram';
 import { usePostProgram } from '../model/usePostProgram';
-import FormField from './FormField';
 
 const isFormField = (field: string): field is keyof ProgramRegistrationReqType =>
   field in ProgramRegistrationSchema.shape;

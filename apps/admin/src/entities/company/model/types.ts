@@ -1,7 +1,7 @@
 export type CompanyCategoryType =
   'MOU' | 'GENERAL' | 'PUBLIC_CORPORATION' | 'PUBLIC_INSTITUTION' | 'FOREIGN' | 'ETC';
 
-// 백엔드 기업 API가 아직 없어 가정한 응답 형태다. 확정되면 필드명을 맞춘다
+// 목록 응답은 서버 계약(CompanyResponse)과 아직 맞추지 않은 가정 형태다
 export interface AdminCompanyType {
   id: number;
   name: string;
@@ -9,6 +9,20 @@ export interface AdminCompanyType {
   jobPostingCount: number;
   // MOU 협약 만료일(YYYY-MM-DD). MOU 기업이 아니면 null
   mouEndDate: string | null;
+}
+
+// 서버 기업 상세(CompanyDetailResponse)·등록 결과(CompanyResponse)에 공통으로 있는 필드
+export interface AdminCompanyDetailType {
+  id: number;
+  name: string;
+  type: CompanyCategoryType;
+  introduction: string | null;
+  homepageUrl: string | null;
+  // 로고 조회 API 경로(`/api`부터). 로고가 없으면 null
+  logoUrl: string | null;
+  // MOU 협약 기간(YYYY-MM-DD). MOU 기업이 아니거나 입력하지 않았으면 null
+  mouStart: string | null;
+  mouEnd: string | null;
 }
 
 export const COMPANY_CATEGORY_META: Record<CompanyCategoryType, { label: string }> = {
